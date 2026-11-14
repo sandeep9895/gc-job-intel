@@ -64,7 +64,8 @@ def answer(question):
     prompt = f"""You are the Get Connected help desk for recruiters.
 Answer the question using ONLY the sources below. Be concise: 2-4 sentences.
 List the SOURCE ids you used, copied exactly.
-If the sources do not answer the question, set answered to false and say so. Never guess or add facts.
+If the sources answer only part of the question, answer that part, say plainly what they don't cover, and set answered to true.
+If the sources do not answer any part of the question, set answered to false. Never guess or add facts.
 
 {context}
 
