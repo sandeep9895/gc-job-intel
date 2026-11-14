@@ -3,13 +3,14 @@ import pg8000.dbapi
 from google import genai
 
 PROJECT = "gc-job-intel"
-LOCATION = "us-central1"
+LOCATION = "us-central1"      # embeddings
+GEN_LOCATION = "global"       # Gemini generation models are served from the global endpoint
 EMBED_MODEL = "text-embedding-005"
 DIMENSIONS = 768
 
 
-def client():
-    return genai.Client(vertexai=True, project=PROJECT, location=LOCATION)
+def client(location=LOCATION):
+    return genai.Client(vertexai=True, project=PROJECT, location=location)
 
 
 def to_vector(values):
