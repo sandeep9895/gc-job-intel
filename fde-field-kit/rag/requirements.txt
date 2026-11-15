@@ -1,2 +1,4 @@
 google-genai
 pg8000
+fastapi
+uvicorn
