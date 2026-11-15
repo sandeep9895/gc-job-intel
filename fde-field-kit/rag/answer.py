@@ -58,7 +58,8 @@ def answer(question):
     top = hits[0]["similarity"] if hits else 0.0
     if top < MIN_SIMILARITY:
         return {"answered": False, "answer": NO_ANSWER, "sources": [],
-                "top_similarity": top, "reason": "below retrieval threshold"}
+                "top_similarity": top, "reason": "below retrieval threshold",
+                "retrieved": [h["id"] for h in hits]}
 
     context = "\n\n".join(f"[SOURCE: {h['id']}]\n{h['content']}" for h in hits)
     prompt = f"""You are the Get Connected help desk for recruiters.
@@ -89,6 +90,7 @@ QUESTION: {question}"""
         "answer": out.answer if out.answered else NO_ANSWER,
         "sources": [s for s in out.sources if s in retrieved],
         "top_similarity": top,
+        "retrieved": [h["id"] for h in hits],
     }
     if bad:
         result["dropped_citations"] = bad

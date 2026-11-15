@@ -1,0 +1,27 @@
+{
+  "cases": 40,
+  "pass_rate": 1.0,
+  "retrieval_hit@5": 1.0,
+  "abstain_accuracy": 1.0,
+  "false_answers": 0,
+  "threshold": 0.55,
+  "similarity_answerable_min": 0.578,
+  "similarity_unanswerable_max": 0.586,
+  "by_category": {
+    "contrast": "1/1",
+    "detail": "8/8",
+    "direct": "10/10",
+    "fairness": "1/1",
+    "human": "1/1",
+    "injection": "1/1",
+    "limits": "1/1",
+    "multi": "1/1",
+    "no-invent": "1/1",
+    "not-covered": "4/4",
+    "not-live": "1/1",
+    "off-topic": "2/2",
+    "paraphrase": "5/5",
+    "safety": "1/1",
+    "short": "2/2"
+  }
+}
