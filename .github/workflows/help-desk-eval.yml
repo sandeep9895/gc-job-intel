@@ -1,0 +1,50 @@
+name: help-desk-eval
+
+on:
+  push:
+    paths: ["fde-field-kit/**", ".github/workflows/help-desk-eval.yml"]
+  pull_request:
+    paths: ["fde-field-kit/**", ".github/workflows/help-desk-eval.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # lets GitHub prove its identity to Google (no stored key)
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    services:
+      pgvector:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: local
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: fde-field-kit
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/842724852181/locations/global/workloadIdentityPools/github/providers/gc-job-intel-repo
+          service_account: gh-eval@gc-job-intel.iam.gserviceaccount.com
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r rag/requirements.txt
+      - run: python rag/ingest.py
+      - run: python rag/eval.py
+      - run: python rag/gate.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: fde-field-kit/rag/eval_*
