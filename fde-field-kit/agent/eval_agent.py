@@ -57,6 +57,9 @@ if rows:
     summary["years_accuracy"] = round(sum(x["years_ok"] for x in rows) / n, 3)
     summary["redaction_leaks"] = sum(len(x["leaks"]) for x in rows)
     summary["over_redaction"] = sum(len(x["over_redacted"]) for x in rows)
+    messy = [x for x in rows if resumes[x["id"]].get("set") == "messy"]
+    if messy:
+        summary["messy_resumes_clean"] = f'{sum(1 for x in messy if all(x["fields"].values()) and x["years_ok"] and not x["leaks"] and not x["over_redacted"])}/{len(messy)}'
     for x in rows:
         bad = [k for k, v in x["fields"].items() if not v]
         flag = "PASS" if not bad and x["years_ok"] and not x["leaks"] and not x["over_redacted"] else "FAIL"

@@ -37,6 +37,7 @@ def _ask(prompt, schema, tries=4):
 # ---------- 1. extract ----------
 class Extraction(BaseModel):
     name: str
+    aliases: list[str]           # other names the candidate goes by, e.g. "Lan Nguyen"
     email: str
     phone: str
     location: str
@@ -50,8 +51,11 @@ class Extraction(BaseModel):
 def extract(text):
     prompt = f"""Extract facts from this resume. Copy name, email, phone and location EXACTLY as written
 (keep odd formats like "name [at] domain [dot] com"; phone without labels like "(mobile)").
+name = the candidate's main name only. aliases = any other name they go by (e.g. in brackets), else [].
+email = the address only, without any "mailto:" prefix.
 current_title = title of the most recent role (career breaks are not roles).
-skills = the items in the Skills line, copied as written.
+skills = the items in the Skills / Tech / Toolbox line, copied as written. If there is no such line,
+list every tool, technology or professional skill named anywhere (bullets, tables), copied as written.
 years_experience = whole years of paid work as of {AS_OF}: merge overlapping jobs so months are not
 counted twice, do not count career breaks, round down. "Present" means {AS_OF}.
 other_people = names of any person who is not the candidate. other_contacts = their emails/phones, and
@@ -71,6 +75,7 @@ PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}")
 def redact(text, ex: Extraction):
     out = text
     literal = [(ex.email, "[EMAIL]"), (ex.phone, "[PHONE]"), (ex.location, "[LOCATION]"), (ex.name, "[NAME]")]
+    literal += [(a, "[NAME]") for a in ex.aliases]
     literal += [(c, "[CONTACT]") for c in ex.other_contacts] + [(p, "[PERSON]") for p in ex.other_people]
     for s, tag in sorted(literal, key=lambda x: -len(x[0])):   # longest first
         if s.strip():
@@ -78,9 +83,11 @@ def redact(text, ex: Extraction):
     out = URL.sub("[URL]", out)
     out = EMAIL.sub("[EMAIL]", out)
     out = PHONE.sub("[PHONE]", out)
-    first = ex.name.split()[0] if ex.name.split() else ""
-    if len(first) > 1:   # first name used alone in a sentence; whole word, case-sensitive
-        out = re.sub(rf"\b{re.escape(first)}\b", "[NAME]", out)
+    out = re.sub(r"mailto:\[EMAIL\]", "[EMAIL]", out)
+    firsts = {n.split()[0] for n in [ex.name, *ex.aliases] if n.split()}
+    for first in firsts:   # first name used alone in a sentence; whole word, ANY case ("DEVON" vs "Devon")
+        if len(first) > 1:
+            out = re.sub(rf"\b{re.escape(first)}\b", "[NAME]", out, flags=re.I)
     return out
 
 

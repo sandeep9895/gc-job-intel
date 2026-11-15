@@ -4,6 +4,7 @@
   "years_accuracy": 1.0,
   "redaction_leaks": 0,
   "over_redaction": 0,
+  "messy_resumes_clean": "5/5",
   "screening_accuracy": 1.0,
   "fairness_violations": 0
 }
