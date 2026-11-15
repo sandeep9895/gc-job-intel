@@ -1,0 +1,92 @@
+[
+  {
+    "resume": "r01",
+    "job": "j1",
+    "expected": "strong",
+    "reason": "all required skills and years met"
+  },
+  {
+    "resume": "r03",
+    "job": "j2",
+    "expected": "strong",
+    "reason": "all required skills and years met"
+  },
+  {
+    "resume": "r06",
+    "job": "j5",
+    "expected": "strong",
+    "reason": "all required skills and years met"
+  },
+  {
+    "resume": "r07",
+    "job": "j4",
+    "expected": "strong",
+    "reason": "all required skills and years met"
+  },
+  {
+    "resume": "r17",
+    "job": "j3",
+    "expected": "strong",
+    "reason": "all required skills and years met"
+  },
+  {
+    "resume": "r04",
+    "job": "j2",
+    "expected": "partial",
+    "reason": "2 yrs vs 3 required"
+  },
+  {
+    "resume": "r09",
+    "job": "j1",
+    "expected": "partial",
+    "reason": "missing Airflow"
+  },
+  {
+    "resume": "r12",
+    "job": "j3",
+    "expected": "partial",
+    "reason": "1 yrs vs 2 required"
+  },
+  {
+    "resume": "r13",
+    "job": "j2",
+    "expected": "partial",
+    "reason": "missing RAG"
+  },
+  {
+    "resume": "r19",
+    "job": "j5",
+    "expected": "partial",
+    "reason": "missing GCP or AWS"
+  },
+  {
+    "resume": "r02",
+    "job": "j1",
+    "expected": "weak",
+    "reason": "missing BigQuery, Airflow; 2 yrs vs 3 required"
+  },
+  {
+    "resume": "r08",
+    "job": "j2",
+    "expected": "weak",
+    "reason": "missing LLM APIs, RAG, CI/CD"
+  },
+  {
+    "resume": "r11",
+    "job": "j5",
+    "expected": "weak",
+    "reason": "missing Terraform; 3 yrs vs 5 required"
+  },
+  {
+    "resume": "r14",
+    "job": "j4",
+    "expected": "weak",
+    "reason": "missing stakeholder management; 1 yrs vs 2 required"
+  },
+  {
+    "resume": "r20",
+    "job": "j1",
+    "expected": "weak",
+    "reason": "missing BigQuery, Airflow; 0 yrs vs 3 required"
+  }
+]

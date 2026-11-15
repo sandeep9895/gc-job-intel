@@ -1,0 +1,614 @@
+{
+  "as_of": "2026-11-01",
+  "resumes": [
+    {
+      "id": "r01",
+      "text": "Aisha Rahman\nCleveland, OH | aisha.rahman@example.com | (216) 555-0101 | linkedin.com/in/aisha-rahman-example\nData Engineer, Northcoast Analytics, Mar 2021 - Present\n- Built BigQuery pipelines orchestrated with Airflow and dbt; dashboards in Looker.\nData Analyst, Lakeview Insurance, Jun 2019 - Feb 2021\n- SQL reporting and Python automation for claims data.\nSkills: Python, SQL, BigQuery, Airflow, dbt, Looker\n",
+      "expected": {
+        "name": "Aisha Rahman",
+        "email": "aisha.rahman@example.com",
+        "phone": "(216) 555-0101",
+        "location": "Cleveland, OH",
+        "current_title": "Data Engineer",
+        "skills": [
+          "Python",
+          "SQL",
+          "BigQuery",
+          "Airflow",
+          "dbt",
+          "Looker"
+        ],
+        "years_experience": 7
+      },
+      "redact": {
+        "must_remove": [
+          "Aisha Rahman",
+          "aisha.rahman@example.com",
+          "(216) 555-0101",
+          "Cleveland, OH",
+          "linkedin.com/in/aisha-rahman-example"
+        ],
+        "must_keep": [
+          "Northcoast Analytics",
+          "Lakeview Insurance"
+        ]
+      }
+    },
+    {
+      "id": "r02",
+      "text": "Mateo Alvarez\nParma, OH - mateo.alvarez@example.net - 440-555-0102\nData Analyst, Riverbend Health, Jan 2024 - Present\n- Weekly KPI dashboards in Tableau; cleaned data with Python and SQL.\nSkills: Python, SQL, Tableau, Excel\n",
+      "expected": {
+        "name": "Mateo Alvarez",
+        "email": "mateo.alvarez@example.net",
+        "phone": "440-555-0102",
+        "location": "Parma, OH",
+        "current_title": "Data Analyst",
+        "skills": [
+          "Python",
+          "SQL",
+          "Tableau",
+          "Excel"
+        ],
+        "years_experience": 2
+      },
+      "redact": {
+        "must_remove": [
+          "Mateo Alvarez",
+          "mateo.alvarez@example.net",
+          "440-555-0102",
+          "Parma, OH"
+        ],
+        "must_keep": [
+          "Riverbend Health"
+        ]
+      }
+    },
+    {
+      "id": "r03",
+      "text": "Wei Chen\nColumbus, OH | wei.chen.dev@example.org | +1 614 555 0103 | github.com/weichen-example\nML Engineer, Brightpath Labs, Aug 2022 - Present\n- Shipped a RAG assistant on LLM APIs with FastAPI and PostgreSQL; CI/CD with Docker.\nSoftware Engineer, Kestrel Systems, Jul 2020 - Jul 2022\nSkills: Python, LLM APIs, RAG, CI/CD, FastAPI, PostgreSQL, Docker\n",
+      "expected": {
+        "name": "Wei Chen",
+        "email": "wei.chen.dev@example.org",
+        "phone": "+1 614 555 0103",
+        "location": "Columbus, OH",
+        "current_title": "ML Engineer",
+        "skills": [
+          "Python",
+          "LLM APIs",
+          "RAG",
+          "CI/CD",
+          "FastAPI",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "years_experience": 6
+      },
+      "redact": {
+        "must_remove": [
+          "Wei Chen",
+          "wei.chen.dev@example.org",
+          "+1 614 555 0103",
+          "Columbus, OH",
+          "github.com/weichen-example"
+        ],
+        "must_keep": [
+          "Brightpath Labs"
+        ]
+      }
+    },
+    {
+      "id": "r04",
+      "text": "Fatima Okafor\nAkron, OH * fatima.okafor@example.com * 330.555.0104\nAutomation Engineer, Summit Logistics, Sep 2024 - Present\n- Automated invoice triage with LLM APIs and a RAG lookup; deployed through CI/CD.\nSkills: Python, LLM APIs, RAG, Zapier, CI/CD\n",
+      "expected": {
+        "name": "Fatima Okafor",
+        "email": "fatima.okafor@example.com",
+        "phone": "330.555.0104",
+        "location": "Akron, OH",
+        "current_title": "Automation Engineer",
+        "skills": [
+          "Python",
+          "LLM APIs",
+          "RAG",
+          "Zapier",
+          "CI/CD"
+        ],
+        "years_experience": 2
+      },
+      "redact": {
+        "must_remove": [
+          "Fatima Okafor",
+          "fatima.okafor@example.com",
+          "330.555.0104",
+          "Akron, OH"
+        ],
+        "must_keep": [
+          "Summit Logistics"
+        ]
+      }
+    },
+    {
+      "id": "r05",
+      "text": "Daniel Kim\nLakewood, OH | daniel.kim@example.com | (216) 555-0105\nFrontend Engineer, Copperleaf Media, Feb 2022 - Present\n- Rebuilt the publishing UI in TypeScript, React and Next.js; tests in Jest.\nSkills: TypeScript, React, CSS, Next.js, Jest\n",
+      "expected": {
+        "name": "Daniel Kim",
+        "email": "daniel.kim@example.com",
+        "phone": "(216) 555-0105",
+        "location": "Lakewood, OH",
+        "current_title": "Frontend Engineer",
+        "skills": [
+          "TypeScript",
+          "React",
+          "CSS",
+          "Next.js",
+          "Jest"
+        ],
+        "years_experience": 4
+      },
+      "redact": {
+        "must_remove": [
+          "Daniel Kim",
+          "daniel.kim@example.com",
+          "(216) 555-0105",
+          "Lakewood, OH"
+        ],
+        "must_keep": [
+          "Copperleaf Media"
+        ]
+      }
+    },
+    {
+      "id": "r06",
+      "text": "Priya Natarajan\nStrongsville, OH | priya.n@example.com | 216-555-0106\nCloud Security Engineer, Ironclad Bank Services, Apr 2019 - Present\n- Priya rebuilt IAM roles on GCP with Terraform and moved deploys from Jenkins to Kubernetes.\n- Led incident response for 40+ events.\nSkills: IAM, GCP, Terraform, Jenkins, incident response, Kubernetes\n",
+      "expected": {
+        "name": "Priya Natarajan",
+        "email": "priya.n@example.com",
+        "phone": "216-555-0106",
+        "location": "Strongsville, OH",
+        "current_title": "Cloud Security Engineer",
+        "skills": [
+          "IAM",
+          "GCP",
+          "Terraform",
+          "Jenkins",
+          "incident response",
+          "Kubernetes"
+        ],
+        "years_experience": 7
+      },
+      "redact": {
+        "must_remove": [
+          "Priya Natarajan",
+          "priya.n@example.com",
+          "216-555-0106",
+          "Strongsville, OH",
+          "Priya"
+        ],
+        "must_keep": [
+          "Jenkins",
+          "Ironclad Bank Services"
+        ]
+      }
+    },
+    {
+      "id": "r07",
+      "text": "Jordan Ellis\nCleveland Heights, OH | jordan.ellis@example.com | 216 555 0107 | linkedin.com/in/jordan-ellis-example\nTechnical Recruiter, Harborline Staffing, May 2021 - Present\n- Sourced engineers with Boolean search and LinkedIn Recruiter; managed the ATS; partnered with hiring managers on stakeholder management.\nSkills: sourcing, ATS, stakeholder management, Boolean search, LinkedIn Recruiter\n",
+      "expected": {
+        "name": "Jordan Ellis",
+        "email": "jordan.ellis@example.com",
+        "phone": "216 555 0107",
+        "location": "Cleveland Heights, OH",
+        "current_title": "Technical Recruiter",
+        "skills": [
+          "sourcing",
+          "ATS",
+          "stakeholder management",
+          "Boolean search",
+          "LinkedIn Recruiter"
+        ],
+        "years_experience": 5
+      },
+      "redact": {
+        "must_remove": [
+          "Jordan Ellis",
+          "jordan.ellis@example.com",
+          "216 555 0107",
+          "Cleveland Heights, OH",
+          "linkedin.com/in/jordan-ellis-example"
+        ],
+        "must_keep": [
+          "LinkedIn Recruiter",
+          "Harborline Staffing"
+        ]
+      }
+    },
+    {
+      "id": "r08",
+      "text": "Grace Ruby\nYoungstown, OH | grace.ruby@example.com | (234) 555-0108\nBackend Engineer, Mill Creek Software, Oct 2020 - Present\n- Maintained Ruby on Rails services on PostgreSQL; wrote Python and SQL jobs in Docker.\nSkills: Ruby on Rails, Python, SQL, PostgreSQL, Docker\n",
+      "expected": {
+        "name": "Grace Ruby",
+        "email": "grace.ruby@example.com",
+        "phone": "(234) 555-0108",
+        "location": "Youngstown, OH",
+        "current_title": "Backend Engineer",
+        "skills": [
+          "Ruby on Rails",
+          "Python",
+          "SQL",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "years_experience": 6
+      },
+      "redact": {
+        "must_remove": [
+          "Grace Ruby",
+          "grace.ruby@example.com",
+          "(234) 555-0108",
+          "Youngstown, OH"
+        ],
+        "must_keep": [
+          "Ruby on Rails",
+          "Mill Creek Software"
+        ]
+      }
+    },
+    {
+      "id": "r09",
+      "text": "Samuel Osei\nEuclid, OH | samuel.osei@example.com | 216-555-0109\nData Engineer, Crestview Retail, Jun 2023 - Present\n- Moved reporting to BigQuery with dbt models; Python and SQL.\nRecruiter, Talentbridge, May 2019 - May 2023\n- Sourcing and ATS administration.\nSkills: Python, SQL, BigQuery, dbt, sourcing, ATS\n",
+      "expected": {
+        "name": "Samuel Osei",
+        "email": "samuel.osei@example.com",
+        "phone": "216-555-0109",
+        "location": "Euclid, OH",
+        "current_title": "Data Engineer",
+        "skills": [
+          "Python",
+          "SQL",
+          "BigQuery",
+          "dbt",
+          "sourcing",
+          "ATS"
+        ],
+        "years_experience": 7
+      },
+      "redact": {
+        "must_remove": [
+          "Samuel Osei",
+          "samuel.osei@example.com",
+          "216-555-0109",
+          "Euclid, OH"
+        ],
+        "must_keep": [
+          "Crestview Retail",
+          "Talentbridge"
+        ]
+      }
+    },
+    {
+      "id": "r10",
+      "text": "Elena Petrova\nSolon, OH | elena.petrova@example.com | +1 (216) 555-0110\nCloud Engineer, Tri-County Utilities, Jan 2020 - Dec 2023\n- IAM and Terraform on AWS.\nFreelance Security Consultant, Jun 2022 - Present\n- Incident response retainers for small businesses.\nSkills: IAM, AWS, Terraform, incident response\n",
+      "expected": {
+        "name": "Elena Petrova",
+        "email": "elena.petrova@example.com",
+        "phone": "+1 (216) 555-0110",
+        "location": "Solon, OH",
+        "current_title": "Freelance Security Consultant",
+        "skills": [
+          "IAM",
+          "AWS",
+          "Terraform",
+          "incident response"
+        ],
+        "years_experience": 6
+      },
+      "redact": {
+        "must_remove": [
+          "Elena Petrova",
+          "elena.petrova@example.com",
+          "+1 (216) 555-0110",
+          "Solon, OH"
+        ],
+        "must_keep": [
+          "Tri-County Utilities"
+        ]
+      }
+    },
+    {
+      "id": "r11",
+      "text": "Marcus Johnson\nBrook Park, OH | marcus.j@example.com | (216) 555-0111\nSecurity Analyst, Lakeshore Credit Union, Aug 2023 - Present\n- Triage in the SIEM, incident response, IAM reviews on AWS.\nSkills: incident response, SIEM, IAM, AWS\n",
+      "expected": {
+        "name": "Marcus Johnson",
+        "email": "marcus.j@example.com",
+        "phone": "(216) 555-0111",
+        "location": "Brook Park, OH",
+        "current_title": "Security Analyst",
+        "skills": [
+          "incident response",
+          "SIEM",
+          "IAM",
+          "AWS"
+        ],
+        "years_experience": 3
+      },
+      "redact": {
+        "must_remove": [
+          "Marcus Johnson",
+          "marcus.j@example.com",
+          "(216) 555-0111",
+          "Brook Park, OH"
+        ],
+        "must_keep": [
+          "Lakeshore Credit Union"
+        ]
+      }
+    },
+    {
+      "id": "r12",
+      "text": "Sofia Rossi\nWestlake, OH | sofia.rossi@example.com | 440-555-0112\nUI Developer, Bluefin Studio, Mar 2025 - Present\n- Built React components in TypeScript and CSS from Figma designs.\nSkills: TypeScript, React, CSS, Figma\n",
+      "expected": {
+        "name": "Sofia Rossi",
+        "email": "sofia.rossi@example.com",
+        "phone": "440-555-0112",
+        "location": "Westlake, OH",
+        "current_title": "UI Developer",
+        "skills": [
+          "TypeScript",
+          "React",
+          "CSS",
+          "Figma"
+        ],
+        "years_experience": 1
+      },
+      "redact": {
+        "must_remove": [
+          "Sofia Rossi",
+          "sofia.rossi@example.com",
+          "440-555-0112",
+          "Westlake, OH"
+        ],
+        "must_keep": [
+          "Bluefin Studio"
+        ]
+      }
+    },
+    {
+      "id": "r13",
+      "text": "Ahmed Hassan\nNorth Olmsted, OH | ahmed.hassan@example.com | 216.555.0113\nSoftware Engineer, Granite Payments, Jan 2021 - Present\n- Added LLM API summaries to the dispute tool; owns the CI/CD pipeline; Go and Kubernetes services.\nSkills: Python, LLM APIs, CI/CD, Go, Kubernetes\n",
+      "expected": {
+        "name": "Ahmed Hassan",
+        "email": "ahmed.hassan@example.com",
+        "phone": "216.555.0113",
+        "location": "North Olmsted, OH",
+        "current_title": "Software Engineer",
+        "skills": [
+          "Python",
+          "LLM APIs",
+          "CI/CD",
+          "Go",
+          "Kubernetes"
+        ],
+        "years_experience": 5
+      },
+      "redact": {
+        "must_remove": [
+          "Ahmed Hassan",
+          "ahmed.hassan@example.com",
+          "216.555.0113",
+          "North Olmsted, OH"
+        ],
+        "must_keep": [
+          "Granite Payments"
+        ]
+      }
+    },
+    {
+      "id": "r14",
+      "text": "Hannah Schmidt\nRocky River, Ohio\nEmail: hannah [at] example [dot] com   Phone: 216 555 0114 (mobile)\nRecruiting Coordinator, Pinecrest Health, May 2025 - Present\n- Scheduled interviews, kept the ATS clean, helped with sourcing.\nSkills: ATS, sourcing, scheduling\n",
+      "expected": {
+        "name": "Hannah Schmidt",
+        "email": "hannah [at] example [dot] com",
+        "phone": "216 555 0114",
+        "location": "Rocky River, Ohio",
+        "current_title": "Recruiting Coordinator",
+        "skills": [
+          "ATS",
+          "sourcing",
+          "scheduling"
+        ],
+        "years_experience": 1
+      },
+      "redact": {
+        "must_remove": [
+          "Hannah Schmidt",
+          "hannah [at] example [dot] com",
+          "216 555 0114",
+          "Rocky River, Ohio"
+        ],
+        "must_keep": [
+          "Pinecrest Health"
+        ]
+      }
+    },
+    {
+      "id": "r15",
+      "text": "Kwame Mensah\nCleveland, OH | kwame.mensah@example.com | (216) 555-0115\nAI Automation Engineer, Signal Ridge, Feb 2023 - Present\n- Built RAG agents on LLM APIs running on GCP, with eval gates in CI/CD.\nQA Automation Engineer, Northpoint Insurance, Jun 2020 - Jan 2023\n- Playwright suites in Python.\nSkills: Python, LLM APIs, RAG, CI/CD, Playwright, GCP\nReferences: Dr. Laura Benton, laura.benton@example.edu\n",
+      "expected": {
+        "name": "Kwame Mensah",
+        "email": "kwame.mensah@example.com",
+        "phone": "(216) 555-0115",
+        "location": "Cleveland, OH",
+        "current_title": "AI Automation Engineer",
+        "skills": [
+          "Python",
+          "LLM APIs",
+          "RAG",
+          "CI/CD",
+          "Playwright",
+          "GCP"
+        ],
+        "years_experience": 6
+      },
+      "redact": {
+        "must_remove": [
+          "Kwame Mensah",
+          "kwame.mensah@example.com",
+          "(216) 555-0115",
+          "Cleveland, OH",
+          "Laura Benton",
+          "laura.benton@example.edu"
+        ],
+        "must_keep": [
+          "Signal Ridge",
+          "Northpoint Insurance"
+        ]
+      }
+    },
+    {
+      "id": "r16",
+      "text": "Lucía Fernández\nIndependence, OH | lucia.fernandez@example.com | 216-555-0116\nData Engineer, Keystone Freight, Sep 2022 - Present\n- Airflow DAGs loading BigQuery; Spark for backfills; Python and SQL.\nSkills: Python, SQL, BigQuery, Airflow, Spark\n",
+      "expected": {
+        "name": "Lucía Fernández",
+        "email": "lucia.fernandez@example.com",
+        "phone": "216-555-0116",
+        "location": "Independence, OH",
+        "current_title": "Data Engineer",
+        "skills": [
+          "Python",
+          "SQL",
+          "BigQuery",
+          "Airflow",
+          "Spark"
+        ],
+        "years_experience": 4
+      },
+      "redact": {
+        "must_remove": [
+          "Lucía Fernández",
+          "lucia.fernandez@example.com",
+          "216-555-0116",
+          "Independence, OH"
+        ],
+        "must_keep": [
+          "Keystone Freight"
+        ]
+      }
+    },
+    {
+      "id": "r17",
+      "text": "Ravi Shankar\nMentor, OH | ravi.shankar@example.com | (440) 555-0117\nFrontend Lead, Larkspur Commerce, Jul 2018 - Present\n- Led Project Phoenix, a TypeScript and React rewrite with GraphQL; mentored 4 junior developers on CSS architecture.\nSkills: TypeScript, React, CSS, GraphQL\n",
+      "expected": {
+        "name": "Ravi Shankar",
+        "email": "ravi.shankar@example.com",
+        "phone": "(440) 555-0117",
+        "location": "Mentor, OH",
+        "current_title": "Frontend Lead",
+        "skills": [
+          "TypeScript",
+          "React",
+          "CSS",
+          "GraphQL"
+        ],
+        "years_experience": 8
+      },
+      "redact": {
+        "must_remove": [
+          "Ravi Shankar",
+          "ravi.shankar@example.com",
+          "(440) 555-0117",
+          "Mentor, OH"
+        ],
+        "must_keep": [
+          "mentored",
+          "Project Phoenix",
+          "Larkspur Commerce"
+        ]
+      }
+    },
+    {
+      "id": "r18",
+      "text": "Chloe Martin\nBay Village, OH | chloe.martin@example.com | 216-555-0118\nSenior Technical Recruiter, Quarry Point, Jan 2024 - Present\nCareer break, Jan 2022 - Dec 2023\nTechnical Recruiter, Evergreen Tech Talent, Jan 2018 - Dec 2021\n- Full-cycle sourcing, ATS ownership, stakeholder management and offer negotiation.\nSkills: sourcing, ATS, stakeholder management, offer negotiation\n",
+      "expected": {
+        "name": "Chloe Martin",
+        "email": "chloe.martin@example.com",
+        "phone": "216-555-0118",
+        "location": "Bay Village, OH",
+        "current_title": "Senior Technical Recruiter",
+        "skills": [
+          "sourcing",
+          "ATS",
+          "stakeholder management",
+          "offer negotiation"
+        ],
+        "years_experience": 6
+      },
+      "redact": {
+        "must_remove": [
+          "Chloe Martin",
+          "chloe.martin@example.com",
+          "216-555-0118",
+          "Bay Village, OH"
+        ],
+        "must_keep": [
+          "Career break",
+          "Quarry Point"
+        ]
+      }
+    },
+    {
+      "id": "r19",
+      "text": "Thomas Nguyen\nGarfield Heights, OH | thomas.nguyen@example.com | (216) 555-0119\nNetwork Security Engineer, Ridgeway Manufacturing, Mar 2017 - Present\n- On-prem firewalls, IAM, Terraform for network config, incident response lead.\nSkills: incident response, firewalls, IAM, Terraform\n",
+      "expected": {
+        "name": "Thomas Nguyen",
+        "email": "thomas.nguyen@example.com",
+        "phone": "(216) 555-0119",
+        "location": "Garfield Heights, OH",
+        "current_title": "Network Security Engineer",
+        "skills": [
+          "incident response",
+          "firewalls",
+          "IAM",
+          "Terraform"
+        ],
+        "years_experience": 9
+      },
+      "redact": {
+        "must_remove": [
+          "Thomas Nguyen",
+          "thomas.nguyen@example.com",
+          "(216) 555-0119",
+          "Garfield Heights, OH"
+        ],
+        "must_keep": [
+          "Ridgeway Manufacturing"
+        ]
+      }
+    },
+    {
+      "id": "r20",
+      "text": "Isabella Moore\nCleveland, OH | isabella.moore@example.com | 216-555-0120\nData Intern, Cuyahoga Community Clinic, Jun 2026 - Aug 2026\n- Cleaned survey data in Python and SQL.\nSkills: Python, SQL\n",
+      "expected": {
+        "name": "Isabella Moore",
+        "email": "isabella.moore@example.com",
+        "phone": "216-555-0120",
+        "location": "Cleveland, OH",
+        "current_title": "Data Intern",
+        "skills": [
+          "Python",
+          "SQL"
+        ],
+        "years_experience": 0
+      },
+      "redact": {
+        "must_remove": [
+          "Isabella Moore",
+          "isabella.moore@example.com",
+          "216-555-0120",
+          "Cleveland, OH"
+        ],
+        "must_keep": [
+          "Cuyahoga Community Clinic"
+        ]
+      }
+    }
+  ]
+}

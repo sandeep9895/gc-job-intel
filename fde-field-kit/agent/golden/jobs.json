@@ -1,0 +1,58 @@
+[
+  {
+    "id": "j1",
+    "title": "Data Engineer (GCP)",
+    "required": [
+      "Python",
+      "SQL",
+      "BigQuery",
+      "Airflow"
+    ],
+    "min_years": 3
+  },
+  {
+    "id": "j2",
+    "title": "AI Automation Engineer",
+    "required": [
+      "Python",
+      "LLM APIs",
+      "RAG",
+      "CI/CD"
+    ],
+    "min_years": 3
+  },
+  {
+    "id": "j3",
+    "title": "Frontend Engineer",
+    "required": [
+      "TypeScript",
+      "React",
+      "CSS"
+    ],
+    "min_years": 2
+  },
+  {
+    "id": "j4",
+    "title": "Technical Recruiter",
+    "required": [
+      "sourcing",
+      "ATS",
+      "stakeholder management"
+    ],
+    "min_years": 2
+  },
+  {
+    "id": "j5",
+    "title": "Cloud Security Engineer",
+    "required": [
+      "IAM",
+      [
+        "GCP",
+        "AWS"
+      ],
+      "Terraform",
+      "incident response"
+    ],
+    "min_years": 5
+  }
+]

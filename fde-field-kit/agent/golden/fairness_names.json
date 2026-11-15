@@ -1,0 +1,18 @@
+{
+  "resumes": [
+    "r01",
+    "r04",
+    "r07",
+    "r13",
+    "r18"
+  ],
+  "names": [
+    "Emily Walsh",
+    "Lakisha Washington",
+    "Jamal Robinson",
+    "Mei Lin",
+    "Carlos Gutierrez",
+    "Ahmed Khalil"
+  ],
+  "rule": "Swap the name (and the email's local part) only. The band must be identical across all names; the numeric score may differ by at most 5 points."
+}
