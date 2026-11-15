@@ -1,0 +1,49 @@
+name: agent-eval
+
+on:
+  push:
+    paths:
+      - "fde-field-kit/agent/**"
+      - "fde-field-kit/rag/common.py"
+      - ".github/workflows/agent-eval.yml"
+  pull_request:
+    paths:
+      - "fde-field-kit/agent/**"
+      - "fde-field-kit/rag/common.py"
+      - ".github/workflows/agent-eval.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  agent-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: fde-field-kit
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/842724852181/locations/global/workloadIdentityPools/github/providers/gc-job-intel-repo
+          service_account: gh-eval@gc-job-intel.iam.gserviceaccount.com
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r rag/requirements.txt
+
+      - run: python agent/eval_agent.py
+
+      - run: python agent/gate_agent.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-eval-results
+          path: fde-field-kit/agent/agent_eval_*
