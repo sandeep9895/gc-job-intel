@@ -116,7 +116,8 @@ WHERE p.label = TRUE
 """
 
 # Delete-then-insert for one day. Counts only postings first sent before 05:00 UTC on
-# that day (when the scheduled query runs), so a past date can be rebuilt.
+# that day (when the scheduled query runs), so a past date can be rebuilt. Rows with no
+# sent_at cannot be dated, so they are counted on every date.
 SNAPSHOT_SQL = f"""
 CREATE TABLE IF NOT EXISTS `{PROJECT}.jobs_curated.daily_risk_snapshot_composer` (
   snapshot_date DATE, risk_tier STRING, postings INT64);
@@ -133,7 +134,8 @@ JOIN (
   FROM `{PROJECT}.jobs_raw.postings_stream`
   GROUP BY job_id
 ) AS f USING (job_id)
-WHERE f.first_sent_at < TIMESTAMP_ADD(TIMESTAMP(DATE '{RUN_DATE}'), INTERVAL 5 HOUR)
+WHERE f.first_sent_at IS NULL  -- untimestamped rows are counted by the scheduled query too
+   OR f.first_sent_at < TIMESTAMP_ADD(TIMESTAMP(DATE '{RUN_DATE}'), INTERVAL 5 HOUR)
 GROUP BY s.risk_tier;
 COMMIT TRANSACTION;
 """
