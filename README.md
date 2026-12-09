@@ -14,6 +14,7 @@ Built by Sandeep Joseph Eruva in November 2026 while working through Google Clou
 | Gemini skill extraction | Runs entirely in BigQuery SQL. 0 API errors, 0 parse failures; 201 hard and domain skills across 20 postings vs. 66 from a regex dictionary. |
 | Explainable fit scoring | Anchored 1–10 rubric with a bias guard. Right-role postings averaged 4.6 vs. 1.7 for wrong roles (2.7x). |
 | Name redaction | Gemini removed 9 of 9 names with 0 of 16 false positives; the Natural Language API caught 8 of 9 with 2 false positives. |
+| Orchestration | Airflow DAG on Cloud Composer 3 (6 tasks, retries, data-quality gates). Backfill of 3 dates ran 18/18 tasks with 0 failures, and its daily snapshots matched the scheduled query on 12 of 12 rows. Environment deleted after testing. See `pipeline/07-composer/`. |
 
 The GenAI test sets are small (20 postings, 5 fictional resumes), so treat those numbers as prototype evidence, not benchmarks.
 
