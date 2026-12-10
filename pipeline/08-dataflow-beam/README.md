@@ -1,6 +1,27 @@
 # 08 - Dataflow / Apache Beam (streaming)
 
-Status: **pipeline written and unit-tested locally. Not yet run on Dataflow.**
+Status: **run once on Dataflow (streaming, 1 x e2-standard-2, ~11 minutes) and drained. Late-data update not yet shown on Dataflow.**
+
+Measured on 2026-12-10 (12 on-time, 6 late, 4 too-late and 3 malformed test messages):
+
+| Check | Result |
+| --- | --- |
+| Beam final window counts vs batch recount (`verify.sql`) | 3 of 3 company windows MATCH (6 each) |
+| Dead-letter table | 4 `too_late` and 3 `malformed` rows kept with raw payload and reason |
+| Valid events written | 18 (12 on-time + 6 sent after the window closed) |
+| Watermark behaviour | Window closing 17:00 ET fired its ON_TIME pane at 17:03:19, about 3 minutes late |
+
+What this run did **not** show: the 6 "late" messages were published about a minute after the window
+closed, but the watermark had not passed the window yet, so Beam counted them as on time. Both panes
+(ON_TIME and LATE) show a count of 6, written within a millisecond of each other. A genuine
+ON_TIME-then-LATE update is shown only in the local TestStream test, not yet on Dataflow. The extra
+LATE pane with an unchanged count is not explained.
+
+Known weakness: the too-late check uses the wall clock, but the real watermark lagged about 3 minutes,
+so the check can dead-letter a record that Beam itself would still have accepted.
+
+The batch recount reads the valid-events table the same pipeline wrote, so it confirms windowing and
+counting, not that nothing was lost before the pipeline.
 
 `postings_windowed.py`: Pub/Sub -> parse/validate -> 5-minute fixed windows (2-minute allowed lateness) ->
 per-company counts -> BigQuery. Malformed or too-late records go to a dead-letter table.
