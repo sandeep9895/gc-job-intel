@@ -34,8 +34,9 @@ class ParseAndRoute(beam.DoFn):
     """
     DEAD = "dead"
 
-    def __init__(self, now_fn=time.time):
+    def __init__(self, now_fn=time.time, allowed_lateness=ALLOWED_LATENESS_SECONDS):
         self.now_fn = now_fn
+        self.allowed_lateness = allowed_lateness
 
     def process(self, msg):
         # msg: (payload bytes, event_ts float seconds) from the source
@@ -55,10 +56,10 @@ class ParseAndRoute(beam.DoFn):
             return
         # lateness is measured against the end of the record's own window
         window_end = (int(event_ts) // WINDOW_SECONDS + 1) * WINDOW_SECONDS
-        if self.now_fn() > window_end + ALLOWED_LATENESS_SECONDS:
+        if self.now_fn() > window_end + self.allowed_lateness:
             yield beam.pvalue.TaggedOutput(self.DEAD, {
                 "raw_payload": raw[:10000],
-                "reason": "too_late: window closed %ds ago" % int(self.now_fn() - window_end - ALLOWED_LATENESS_SECONDS),
+                "reason": "too_late: window closed %ds ago" % int(self.now_fn() - window_end - self.allowed_lateness),
                 "event_ts": _iso(event_ts), "dead_lettered_at": _iso(self.now_fn())})
             return
         yield window.TimestampedValue(
@@ -74,13 +75,13 @@ class FormatCount(beam.DoFn):
                "pane_index": pane.index, "written_at": _iso(time.time())}
 
 
-def windowed_counts(events):
+def windowed_counts(events, allowed_lateness=ALLOWED_LATENESS_SECONDS):
     return (events
             | "Window" >> beam.WindowInto(
                 window.FixedWindows(WINDOW_SECONDS),
                 trigger=trigger.AfterWatermark(late=trigger.AfterCount(1)),
                 accumulation_mode=trigger.AccumulationMode.ACCUMULATING,
-                allowed_lateness=ALLOWED_LATENESS_SECONDS)
+                allowed_lateness=allowed_lateness)
             | "KeyByCompany" >> beam.Map(lambda e: e["company_name"])
             | "CountPerCompany" >> beam.combiners.Count.PerElement()
             | "Format" >> beam.ParDo(FormatCount()))
@@ -90,6 +91,9 @@ def run(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--subscription", required=True)
     ap.add_argument("--dataset", default="gc-job-intel:jobs_raw")
+    ap.add_argument("--allowed_lateness", type=int, default=ALLOWED_LATENESS_SECONDS,
+                    help="seconds; plan default is 120, used for both Beam and the too-late check")
+    ap.add_argument("--table_suffix", default="", help="e.g. _run2, keeps a test run separate")
     args, beam_args = ap.parse_known_args(argv)
     opts = PipelineOptions(beam_args, save_main_session=True)
     opts.view_as(StandardOptions).streaming = True
@@ -99,23 +103,23 @@ def run(argv=None):
                 | "Read" >> beam.io.ReadFromPubSub(subscription=args.subscription, with_attributes=True,
                                                    timestamp_attribute="event_ts")
                 | "ToTuple" >> beam.Map(lambda m: (m.data, m.attributes.get("event_ts") and float(m.attributes["event_ts"]) or time.time())))
-        routed = msgs | "Route" >> beam.ParDo(ParseAndRoute()).with_outputs(ParseAndRoute.DEAD, main="valid")
+        routed = msgs | "Route" >> beam.ParDo(ParseAndRoute(allowed_lateness=args.allowed_lateness)).with_outputs(ParseAndRoute.DEAD, main="valid")
 
         (routed.valid | "ValidRows" >> beam.Map(lambda e: e)
          | "WriteValid" >> beam.io.WriteToBigQuery(
-             f"{args.dataset}.beam_events_valid", schema="job_id:INTEGER,company_name:STRING,event_ts:TIMESTAMP",
+             f"{args.dataset}.beam_events_valid{args.table_suffix}", schema="job_id:INTEGER,company_name:STRING,event_ts:TIMESTAMP",
              write_disposition=beam.io.BigQueryDisposition.WRITE_APPEND,
              create_disposition=beam.io.BigQueryDisposition.CREATE_IF_NEEDED))
-        (windowed_counts(routed.valid)
+        (windowed_counts(routed.valid, args.allowed_lateness)
          | "WriteCounts" >> beam.io.WriteToBigQuery(
-             f"{args.dataset}.beam_windowed_counts",
+             f"{args.dataset}.beam_windowed_counts{args.table_suffix}",
              schema="company_name:STRING,window_start:TIMESTAMP,window_end:TIMESTAMP,posting_count:INTEGER,"
                     "pane_timing:STRING,pane_index:INTEGER,written_at:TIMESTAMP",
              write_disposition=beam.io.BigQueryDisposition.WRITE_APPEND,
              create_disposition=beam.io.BigQueryDisposition.CREATE_IF_NEEDED))
         (routed[ParseAndRoute.DEAD]
          | "WriteDead" >> beam.io.WriteToBigQuery(
-             f"{args.dataset}.beam_dead_letter",
+             f"{args.dataset}.beam_dead_letter{args.table_suffix}",
              schema="raw_payload:STRING,reason:STRING,event_ts:TIMESTAMP,dead_lettered_at:TIMESTAMP",
              write_disposition=beam.io.BigQueryDisposition.WRITE_APPEND,
              create_disposition=beam.io.BigQueryDisposition.CREATE_IF_NEEDED))
