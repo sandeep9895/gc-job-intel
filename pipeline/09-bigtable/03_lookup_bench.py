@@ -3,6 +3,7 @@
   python 03_lookup_bench.py one COMPANY JOB_ID    # one lookup, prints score + top features
   python 03_lookup_bench.py bench                 # 1,000 single-row reads, p50/p95/p99
   python 03_lookup_bench.py bq                    # 20 BigQuery lookups of the same kind, for comparison
+  python 03_lookup_bench.py count                 # rows in Bigtable vs rows in the source BigQuery table
 """
 import json, statistics, sys, time
 from google.cloud import bigtable
@@ -45,6 +46,14 @@ elif mode == "bench":
     t = time.perf_counter()
     n = sum(1 for _ in table.read_rows(start_key=s, end_key=e))
     print(f"range read: {n} rows for company '{biggest}' in {(time.perf_counter()-t)*1000:.1f} ms")
+elif mode == "count":
+    from google.cloud.bigtable import row_filters
+    n = sum(1 for _ in table.read_rows(filter_=row_filters.StripValueTransformerFilter(True)))
+    from google.cloud import bigquery
+    src = list(bigquery.Client(project=PROJECT).query(
+        "SELECT COUNT(*) c, COUNT(DISTINCT CONCAT(IFNULL(TRIM(company_name),'(unknown)'),'#',CAST(job_id AS STRING))) k "
+        "FROM `gc-job-intel.jobs_curated.ghost_training`").result())[0]
+    print(f"bigtable_rows={n} source_rows={src.c} source_distinct_keys={src.k}")
 elif mode == "bq":
     from google.cloud import bigquery
     bq, keys, ms = bigquery.Client(project=PROJECT), json.load(open("sample_keys.json")), []
