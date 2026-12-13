@@ -17,6 +17,7 @@ Built by Sandeep Joseph Eruva in November 2026 while working through Google Clou
 | Orchestration | Airflow DAG on Cloud Composer 3 (6 tasks, retries, data-quality gates). Backfill of 3 dates ran 18/18 tasks with 0 failures, and its daily snapshots matched the scheduled query on 12 of 12 rows. Environment deleted after testing. See `pipeline/07-composer/`. |
 | Streaming (Beam on Dataflow) | 5-minute windowed per-company counts with allowed lateness and a dead-letter table. Counts matched a batch recount in 2 of 2 runs, and a late-data run updated a window 4, then 5, then 6 as late records arrived. Malformed and too-old records are kept, not dropped. See `pipeline/08-dataflow-beam/`. |
 | Serving layer (Bigtable) | 123,849 ghost-job risk scores with top-3 feature attributions served by `company#job_id` row key. Single-row read p50 40.7 ms / p99 43.9 ms from Cloud Shell (network included) vs. 552 ms p50 for the same lookup in BigQuery. Instance deleted after testing. See `pipeline/09-bigtable/`. |
+| Visual ELT (Data Fusion) | GCS CSV → Wrangler (5 directives) → BigQuery staging. 123,849 rows in, 1,719 blank-company rows dropped, 122,130 loaded; row count and distinct job_id matched a SQL recount exactly, with salary as FLOAT64 and timestamps as TIMESTAMP. Five failed runs first (IAM, then a stale sink schema), documented with fixes. Instance deleted after testing. See `pipeline/10-data-fusion/`. |
 
 The GenAI test sets are small (20 postings, 5 fictional resumes), so treat those numbers as prototype evidence, not benchmarks.
 
