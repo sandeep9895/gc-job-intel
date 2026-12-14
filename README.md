@@ -18,6 +18,7 @@ Built by Sandeep Joseph Eruva in November 2026 while working through Google Clou
 | Streaming (Beam on Dataflow) | 5-minute windowed per-company counts with allowed lateness and a dead-letter table. Counts matched a batch recount in 2 of 2 runs, and a late-data run updated a window 4, then 5, then 6 as late records arrived. Malformed and too-old records are kept, not dropped. See `pipeline/08-dataflow-beam/`. |
 | Serving layer (Bigtable) | 123,849 ghost-job risk scores with top-3 feature attributions served by `company#job_id` row key. Single-row read p50 40.7 ms / p99 43.9 ms from Cloud Shell (network included) vs. 552 ms p50 for the same lookup in BigQuery. Instance deleted after testing. See `pipeline/09-bigtable/`. |
 | Visual ELT (Data Fusion) | GCS CSV → Wrangler (5 directives) → BigQuery staging. 123,849 rows in, 1,719 blank-company rows dropped, 122,130 loaded; row count and distinct job_id matched a SQL recount exactly, with salary as FLOAT64 and timestamps as TIMESTAMP. Five failed runs first (IAM, then a stale sink schema), documented with fixes. Instance deleted after testing. See `pipeline/10-data-fusion/`. |
+| Governance (IAM and policy tags), partly done | Default Compute Engine account lost `roles/editor`; 4 per-stage service accounts added and `composer-runner` narrowed from project-wide to 2 datasets; 0 user-managed keys. Tested by acting as each account: 4 expected accesses allowed and 7 expected refusals refused. A `pii_text` policy tag on 4 columns in 3 tables refused a normal read account, including on `SELECT *`, while untagged columns stayed readable. Pipelines were not re-run under the new accounts, and tags do not cover untagged copies. Cloud DLP and a scheduled data-quality gate are still to do. See `pipeline/11-governance/`. |
 
 The GenAI test sets are small (20 postings, 5 fictional resumes), so treat those numbers as prototype evidence, not benchmarks.
 
@@ -45,6 +46,11 @@ Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► j
 | `pipeline/04-streaming` | Pub/Sub, BigQuery subscription, job-board simulator, Dataflow, real-time scoring view |
 | `pipeline/05-scheduled-pipeline` | Idempotent nightly snapshot (delete-then-insert) and backfill |
 | `pipeline/06-spark-dataproc` | PySpark skill co-occurrence on Dataproc Serverless |
+| `pipeline/07-composer` | Airflow DAG on Cloud Composer 3 for the nightly snapshot, with backfill and snapshot comparison |
+| `pipeline/08-dataflow-beam` | Beam pipeline on Dataflow: windowed counts, allowed lateness, dead-letter table |
+| `pipeline/09-bigtable` | Bigtable serving layer, loader and latency comparison with BigQuery |
+| `pipeline/10-data-fusion` | Cloud Data Fusion ELT pipeline (GCS to Wrangler to BigQuery), exported JSON and results |
+| `pipeline/11-governance` | Per-stage service accounts, role matrix, policy tags and test results (in progress) |
 | `genai-builds/` | Gemini and NL API remote models; Builds 1–3 SQL; Build 4 AutoML vs. BigQuery ML write-up |
 | `docs/` | Full learning report and study notes |
 
