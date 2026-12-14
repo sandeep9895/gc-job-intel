@@ -1,6 +1,6 @@
-# 11 - Governance: least-privilege service accounts
+# 11 - Governance: least privilege and policy tags
 
-Status: **Session A (least privilege) done and verified on 2026-12-14. Policy tags, Cloud DLP and the scheduled data-quality gate are not done yet.**
+Status: **Session A (least privilege) and policy tags done and verified on 2026-12-14. Cloud DLP and the scheduled data-quality gate are not done yet.**
 
 The project started with one broad identity doing almost everything: the default Compute Engine
 service account held `roles/editor`. This session gives each pipeline stage its own service account
@@ -27,7 +27,7 @@ Read-only commands, run in Cloud Shell:
 
 | Account | Before | After |
 | --- | --- | --- |
-| Project owner (human) | `owner` | Unchanged |
+| Project owner (human) | `owner` | `owner`, plus Fine-Grained Reader on the `pii_text` policy tag (see below) |
 | Default Compute Engine account | `editor`, `datafusion.runner`, `dataproc.worker`; owner of `jobs_staging` | `datafusion.runner`, `dataproc.worker` only. No dataset access. Cannot create BigQuery jobs. |
 | `composer-runner` | `bigquery.dataEditor` (whole project), `bigquery.jobUser`, `composer.worker`; `objectViewer` on the lake bucket | `bigquery.jobUser`, `composer.worker`; `dataEditor` only on `jobs_curated` and `jobs_raw`; lake bucket access unchanged |
 | `gh-eval` | `aiplatform.user` | Unchanged |
@@ -67,6 +67,43 @@ BigQuery job. Test tables were cleaned up; a final listing found none left.
 An unexpected finding: project owner is not enough to act as a service account. Creating a token
 for another account needs `serviceAccountTokenCreator` on that account.
 
+## Policy tags (column-level security)
+
+A taxonomy `gc-job-intel-sensitivity` with one tag, `pii_text`, was created in `us-central1` (the
+same location as the datasets) with fine-grained access control turned on. The tag was attached to:
+
+| Table | Tagged columns |
+| --- | --- |
+| `jobs_raw.postings` | `description` |
+| `jobs_curated.postings` | `description` |
+| `jobs_curated.build3_resumes` | `resume_text`, `true_names` |
+
+Each table's schema was backed up before the change. The Data Catalog API was enabled for this
+(free).
+
+| Test | Account | Action | Result |
+| --- | --- | --- | --- |
+| T12 | project owner, before any grant | read a tagged column | Not captured (scrolled off the screen) |
+| T13 | `dq-validator` | count an untagged column in `jobs_curated.postings` | Allowed (122,130) |
+| T14 | `dq-validator` | count `resume_text` | Denied, error names the `pii_text` tag and the column |
+| T15 | `dq-validator` | `SELECT *` on `build3_resumes` | Denied, error lists both tagged columns |
+| T16 | project owner, after granting itself Fine-Grained Reader on the tag | count `resume_text` | Allowed (5 rows) |
+
+What this shows: an account with normal read access to a dataset is still refused on a tagged
+column, including through `SELECT *`, and untagged columns in the same account stay readable. The
+tests only counted values, so no tagged text was printed.
+
+Limits to be clear about:
+
+- **Tags do not follow copies.** `description` also exists, untagged, in `jobs_raw.postings_airflow`,
+  `postings_dataflow` and `postings_stream`, and in `jobs_curated.postings_airflow`.
+  `jobs_raw.postings.skills_desc` and `jobs_curated.build3_nl.nl_names` are untagged too. I tagged
+  the main sources, not every copy.
+- Granting the project owner Fine-Grained Reader is a deliberate exception: the DLP step needs to read
+  descriptions. Remove it when that work is finished if it is no longer needed.
+- Tagging changes what `SELECT *` does on these tables for everyone without the reader role.
+- Temporary Token Creator grants used for the tests were removed again; the removal was checked.
+
 ## What this does not prove
 
 - **No pipeline was re-run under its new account.** Composer, Data Fusion and Bigtable are deleted;
@@ -82,11 +119,13 @@ for another account needs `serviceAccountTokenCreator` on that account.
 - The Pub/Sub service agent holds `bigquery.dataEditor`. Its origin is not confirmed.
 - `gh-eval` holds `aiplatform.user` at project level. Narrower than before, but not scoped to a
   resource.
-- Not done in this module yet: policy tags on sensitive columns, Cloud DLP versus the Gemini
-  redaction build, and the scheduled data-quality gate with alerting.
-- Cost of this session: no billable resources were created.
+- Not done in this module yet: Cloud DLP versus the Gemini redaction build, and the scheduled
+  data-quality gate with alerting.
+- Cost of this session: no billable resources were created. The Data Catalog API and policy tags
+  are free; the test queries scanned only small columns.
 
 ## Files
 
 - `01_least_privilege.sh` - the commands that were run, in order, as a record. Not meant to be
   re-run blindly.
+- `02_policy_tags.sh` - the same, for the taxonomy, tag and column tagging.
