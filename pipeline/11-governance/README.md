@@ -1,0 +1,92 @@
+# 11 - Governance: least-privilege service accounts
+
+Status: **Session A (least privilege) done and verified on 2026-12-14. Policy tags, Cloud DLP and the scheduled data-quality gate are not done yet.**
+
+The project started with one broad identity doing almost everything: the default Compute Engine
+service account held `roles/editor`. This session gives each pipeline stage its own service account
+with only the access it needs, removes `editor` from the default account, and tests the result by
+acting as each account.
+
+Placeholders: `<PROJECT_NUMBER>` is the numeric project number; `<OWNER>` is the project owner's
+Google account.
+
+## Audit before changing anything
+
+Read-only commands, run in Cloud Shell:
+
+- 3 user-created service accounts existed: the default Compute Engine account, `composer-runner`
+  and `gh-eval`.
+- `roles/editor` was held twice. One holder was the default Compute Engine account. The other was
+  Google's own APIs service agent (`<PROJECT_NUMBER>@cloudservices...`), which I left alone.
+- All 3 BigQuery datasets (`jobs_raw`, `jobs_curated`, `jobs_staging`) used the old default access:
+  every project `editor` could write and every `viewer` could read. `jobs_staging` also listed the
+  default Compute Engine account as an individual owner.
+- User-managed keys on the three service accounts: **0**. No credential file can be copied out.
+
+## Role matrix: before and after
+
+| Account | Before | After |
+| --- | --- | --- |
+| Project owner (human) | `owner` | Unchanged |
+| Default Compute Engine account | `editor`, `datafusion.runner`, `dataproc.worker`; owner of `jobs_staging` | `datafusion.runner`, `dataproc.worker` only. No dataset access. Cannot create BigQuery jobs. |
+| `composer-runner` | `bigquery.dataEditor` (whole project), `bigquery.jobUser`, `composer.worker`; `objectViewer` on the lake bucket | `bigquery.jobUser`, `composer.worker`; `dataEditor` only on `jobs_curated` and `jobs_raw`; lake bucket access unchanged |
+| `gh-eval` | `aiplatform.user` | Unchanged |
+| `beam-runner` (new) | - | `dataflow.worker`, `bigquery.jobUser`; `dataEditor` on `jobs_raw`; `objectAdmin` on the Dataflow staging bucket |
+| `datafusion-runner` (new) | - | `datafusion.runner`, `dataproc.worker`, `bigquery.jobUser`; `dataEditor` on `jobs_staging`. The Data Fusion service agent holds `serviceAccountUser` on it. |
+| `dq-validator` (new) | - | `bigquery.jobUser`; `dataViewer` on all three datasets |
+| `bigtable-reader` (new) | - | No grants yet. The Bigtable instance is deleted; the reader role will be bound to the instance when it is recreated. |
+| Google-managed service agents | Various | Unchanged |
+
+Why the Data Fusion agent grant matters: in Module 4 the first runs failed because the Data Fusion
+service agent was not allowed to act as the account running the pipeline. The new account has that
+grant from the start.
+
+## Test results
+
+Each test ran a query as the named account, using a short-lived token. The first attempt at these
+tests was invalid: my account was not allowed to create tokens, the token variable came back empty,
+and `bq` silently used my own login. Those results were discarded. I then granted my account Token
+Creator on each service account, added a check that stops if the token is empty, and re-ran
+everything. The temporary Token Creator grants were removed afterwards and the removal was checked.
+
+| Test | Account | Action | Result |
+| --- | --- | --- | --- |
+| T1 | `beam-runner` | create table in `jobs_raw` | Allowed |
+| T2 | `beam-runner` | create table in `jobs_curated` | Denied (`bigquery.tables.create`) |
+| T3 | `beam-runner` | read `jobs_curated` metadata | Denied |
+| T4 | `dq-validator` | read `jobs_curated` metadata | Allowed |
+| T5 | `dq-validator` | create table in `jobs_raw` | Denied (`bigquery.tables.create`) |
+| T6 | `composer-runner` | create table in `jobs_curated` | Allowed |
+| T7 | `composer-runner` | create table in `jobs_raw` | Allowed |
+| T8 | `composer-runner` | create table in `jobs_staging` | Denied (`bigquery.tables.create`) |
+| T9-T11 | default Compute Engine account | create table in each of the 3 datasets | Denied: no `bigquery.jobs.create` permission in the project |
+
+T9-T11 are refused earlier than a dataset-level check would: the account can no longer run any
+BigQuery job. Test tables were cleaned up; a final listing found none left.
+
+An unexpected finding: project owner is not enough to act as a service account. Creating a token
+for another account needs `serviceAccountTokenCreator` on that account.
+
+## What this does not prove
+
+- **No pipeline was re-run under its new account.** Composer, Data Fusion and Bigtable are deleted;
+  recreating them to re-test would cost money (Data Fusion alone about $1.80 an hour). They are
+  documented as designed and checked by impersonation, not re-run.
+- Future Dataflow jobs must pass `--service_account_email` for `beam-runner`; otherwise they start
+  under the default account, which no longer has enough access.
+- The default account keeps `datafusion.runner` and `dataproc.worker`. Removing them could break a
+  Spark run on the default Dataproc setup. Follow-up once a custom compute profile is in use.
+
+## Open items
+
+- The Pub/Sub service agent holds `bigquery.dataEditor`. Its origin is not confirmed.
+- `gh-eval` holds `aiplatform.user` at project level. Narrower than before, but not scoped to a
+  resource.
+- Not done in this module yet: policy tags on sensitive columns, Cloud DLP versus the Gemini
+  redaction build, and the scheduled data-quality gate with alerting.
+- Cost of this session: no billable resources were created.
+
+## Files
+
+- `01_least_privilege.sh` - the commands that were run, in order, as a record. Not meant to be
+  re-run blindly.
