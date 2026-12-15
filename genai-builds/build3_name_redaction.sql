@@ -1,7 +1,8 @@
 -- Build 3: resume name redaction for an anonymized Skills Focus Mode (BigQuery editor)
 -- All resumes below are fictional. true_names and must_keep are the answer key.
--- Result: Gemini caught 9 of 9 names with 0 of 16 false positives;
---         NL API caught 8 of 9 (missed Linda Park) with 2 of 16 false positives.
+-- Result: Gemini caught 9 of 9 names with 0 of 17 false positives;
+--         NL API caught 8 of 9 (missed Linda Park) with 2 of 17 false positives (Jenkins, Julia).
+-- (An earlier version of this header said 16; the answer key has 17 must_keep terms, re-checked 2026-12-15.)
 
 -- Step 1: test set with traps (tools, companies and a famous name that look like people)
 CREATE OR REPLACE TABLE `gc-job-intel.jobs_curated.build3_resumes` AS
