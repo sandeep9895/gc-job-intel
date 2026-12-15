@@ -227,8 +227,8 @@ Not tested:
 - The Pub/Sub service agent holds `bigquery.dataEditor`. Its origin is not confirmed.
 - `gh-eval` holds `aiplatform.user` at project level. Narrower than before, but not scoped to a
   resource.
-- The alert policy was set to 5 minutes between notifications and a 30 minute autoclose for the test.
-  Plan: 1 hour and 1 day. Not yet confirmed as changed.
+- Alert policy timing was reset after the test to 1 hour between notifications and a 1 day autoclose;
+  read back through the Monitoring API on 2026-12-15 (`period` 3600s, `autoClose` 86400s, policy enabled).
 - Cost: the gate's queries scan a few MB and scheduled queries carry no extra charge; the alert policy
   and its log volume should be pennies at most, but I have not read the Monitoring or Logging lines off
   the Billing page yet. The Data Catalog API and policy tags are free.
