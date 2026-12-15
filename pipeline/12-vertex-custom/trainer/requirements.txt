@@ -1,0 +1,9 @@
+scikit-learn==1.6.1
+pandas
+pyarrow
+db-dtypes
+joblib
+google-cloud-bigquery
+google-cloud-storage
+flask
+gunicorn
