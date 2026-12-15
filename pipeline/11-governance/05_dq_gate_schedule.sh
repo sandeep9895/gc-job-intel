@@ -41,7 +41,8 @@ sed -e 's/jobs_curated\.postings/jobs_quality._dq_test_postings/' -e 's/dq_gate_
 # 5. The alert itself was made in the console: Logs Explorer -> Create log alert.
 #    Filter:        resource.type="bigquery_dts_config"  severity>=ERROR
 #    Severity:      Error;  channel: one email notification channel to <OWNER>
-#    Timing:        5 min between notifications and 30 min autoclose for the test; see README for the final values.
+#    Timing:        5 min between notifications and 30 min autoclose for the test, then reset to 1 hour and 1 day
+#                   (read back: curl .../v3/projects/gc-job-intel/alertPolicies -> period 3600s, autoClose 86400s).
 
 # 6. Cleanup after the test (all confirmed gone by listing afterwards):
 #   bq rm -f --transfer_config <test config>            (both the us-central1 one and the leftover US one)
