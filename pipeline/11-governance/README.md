@@ -1,6 +1,6 @@
 # 11 - Governance: least privilege and policy tags
 
-Status: **Least privilege and policy tags done and verified on 2026-12-14; Cloud DLP comparison done on 2026-12-15. The scheduled data-quality gate is not done yet.**
+Status: **Least privilege and policy tags done and verified on 2026-12-14; Cloud DLP comparison and the scheduled data-quality gate with an email alert done on 2026-12-15. The gate and alert were proven with a deliberate failure on a test copy, not on the real gate; limits are listed below.**
 
 The project started with one broad identity doing almost everything: the default Compute Engine
 service account held `roles/editor`. This session gives each pipeline stage its own service account
@@ -148,6 +148,70 @@ context around a word, which is what the tool-versus-person traps test. Not trie
 sensitivity or adding exclusion rules, other info types, Gemini on the posting sample, or DLP accuracy
 on real postings.
 
+## Scheduled data-quality gate with alerting
+
+What it is: Module 1's checks as a standalone BigQuery scheduled query (`04_dq_gate.sql`) on
+`jobs_curated.postings`, run every 24 hours as the `dq-validator` service account. It reads only
+`job_id`, `title`, `company_name` and `listed_at`, never the policy-tagged `description`. It writes one
+row per check to `jobs_quality.dq_gate_results`, then ends in an `ASSERT`, so the whole run fails if any
+check failed.
+
+| Check | Rule |
+| --- | --- |
+| row_count_nonzero | more than 0 rows |
+| null_job_id, null_listed_at | none missing |
+| title_null_rate | at most 0.1 percent |
+| company_null_rate | at most 5 percent |
+| row_count_vs_previous | at least 80 percent of the last passing run's row count |
+
+Access added: `dq-validator` got `bigquery.dataEditor` on `jobs_quality` only (it stays read-only on the
+three other datasets). BigQuery's scheduling service agent got `serviceAccountTokenCreator` on
+`dq-validator` only, which scheduling as a service account requires. This one is permanent; the
+temporary Token Creator grants mentioned above were for the impersonation tests and are gone.
+
+First run (measured): 123,849 rows and all six checks passed. Missing `job_id` 0, missing `listed_at` 0,
+missing titles 0.0, missing company names 1.39 percent (1,719 rows; 123,849 minus 1,719 is 122,130,
+the non-null `company_name` count from test T13). Two batches of rows exist because a new scheduled
+query runs once on creation and one more run was started by hand. The second batch's
+`row_count_vs_previous` passed against the first.
+
+A mistake worth recording: my first schedule passed `--target_dataset=jobs_quality`. The run failed in
+about a second with "Dataset specified in the query ('') is not consistent with Destination dataset".
+A multi-statement script that names its tables in full takes no destination dataset. Recreated without
+it.
+
+### Alerting: what worked and what did not
+
+- **BigQuery's own failure email did not work for this setup.** The setting is on (read back through the
+  API as `enableFailureEmail: true`), but no email arrived in the roughly 15 minutes after a failure. I
+  did not wait longer, so this is not proof it never would. Google's documentation says these emails go
+  to the transfer administrator and warns that a transfer authenticated with a service account might
+  not reach that address. I did not rely on it.
+- **A Cloud Monitoring log-based alert policy did work.** Filter `resource.type="bigquery_dts_config"`
+  and `severity>=ERROR`, severity Error, one email notification channel. It matches any scheduled query
+  or transfer failure in the project, so it also covers `daily_risk_snapshot`, not only the gate.
+
+Test of the alert (measured): a throwaway copy of the four columns with 1,177 of 123,849 `job_id` values
+blanked, read by a copy of the gate run on a schedule as `dq-validator`. The `null_job_id` check came
+back false (1,177 observed against a limit of 0), the other five passed, and the run failed with "data
+quality gate failed ... at [29:1]". The first failure raised no alert: the policy had been saved less than
+a minute before, which is the likely cause but not confirmed. A second deliberate failure raised an
+alert, and an email from Google Cloud Alerting ("Log alert fired", policy name shown) arrived at
+12:52 local time on 2026-12-15. All test schedules and both test tables were then deleted, confirmed by
+listing. A first test schedule made in the console landed in location US instead of `us-central1`, failed
+for that reason before reaching any check, and a leftover copy was found and removed afterwards.
+
+Not tested:
+
+- The real `gc-job-intel data quality gate` has not failed under the alert policy. The test used a copy
+  of the same SQL, the same service account and the same kind of log entry, but it was a copy.
+- The `row_count_vs_previous` failure path (a drop of more than 20 percent) was never triggered; only its
+  passing case was seen.
+- **No freshness check.** The gate checks what is in `jobs_curated.postings`, not how recent it is. With
+  Composer deleted nothing refreshes that table, so a pass says the content is sound, not that it is
+  current.
+- Delivery to more than one address, and the cost of the alert policy (not yet read off the Billing page).
+
 ## What this does not prove
 
 - **No pipeline was re-run under its new account.** Composer, Data Fusion and Bigtable are deleted;
@@ -163,9 +227,11 @@ on real postings.
 - The Pub/Sub service agent holds `bigquery.dataEditor`. Its origin is not confirmed.
 - `gh-eval` holds `aiplatform.user` at project level. Narrower than before, but not scoped to a
   resource.
-- Not done in this module yet: the scheduled data-quality gate with alerting.
-- Cost of this session: no billable resources were created. The Data Catalog API and policy tags
-  are free; the test queries scanned only small columns.
+- The alert policy was set to 5 minutes between notifications and a 30 minute autoclose for the test.
+  Plan: 1 hour and 1 day. Not yet confirmed as changed.
+- Cost: the gate's queries scan a few MB and scheduled queries carry no extra charge; the alert policy
+  and its log volume should be pennies at most, but I have not read the Monitoring or Logging lines off
+  the Billing page yet. The Data Catalog API and policy tags are free.
 
 ## Files
 
@@ -173,3 +239,6 @@ on real postings.
   re-run blindly.
 - `02_policy_tags.sh` - the same, for the taxonomy, tag and column tagging.
 - `03_dlp_inspect.py` - the DLP inspection script (`resumes` and `postings` modes), as run in Cloud Shell.
+- `04_dq_gate.sql` - the scheduled data-quality gate query.
+- `05_dq_gate_schedule.sh` - the commands and console steps for scheduling it, the alert and its test,
+  and the cleanup, as a record.
