@@ -1,6 +1,6 @@
 # 11 - Governance: least privilege and policy tags
 
-Status: **Session A (least privilege) and policy tags done and verified on 2026-12-14. Cloud DLP and the scheduled data-quality gate are not done yet.**
+Status: **Least privilege and policy tags done and verified on 2026-12-14; Cloud DLP comparison done on 2026-12-15. The scheduled data-quality gate is not done yet.**
 
 The project started with one broad identity doing almost everything: the default Compute Engine
 service account held `roles/editor`. This session gives each pipeline stage its own service account
@@ -99,10 +99,54 @@ Limits to be clear about:
   `postings_dataflow` and `postings_stream`, and in `jobs_curated.postings_airflow`.
   `jobs_raw.postings.skills_desc` and `jobs_curated.build3_nl.nl_names` are untagged too. I tagged
   the main sources, not every copy.
-- Granting the project owner Fine-Grained Reader is a deliberate exception: the DLP step needs to read
-  descriptions. Remove it when that work is finished if it is no longer needed.
+- Granting the project owner Fine-Grained Reader is a deliberate exception: the DLP step needed to read
+  descriptions. Remove it if it is no longer needed.
+- The resumes in `build3_resumes` are fictional test data, so tagging them demonstrates the control; it
+  does not protect real people's data.
 - Tagging changes what `SELECT *` does on these tables for everyone without the reader role.
 - Temporary Token Creator grants used for the tests were removed again; the removal was checked.
+
+## Cloud DLP versus the Gemini redaction build
+
+Method: `content.inspect` on the regional `us-central1` endpoint with the `PERSON_NAME` detector at
+the default sensitivity (`POSSIBLE`, no tuning), scored with the same answer key and the same overlap
+rule as `genai-builds/build3_name_redaction.sql`. The resumes are the 5 fictional Build 3 resumes.
+
+| Tool | Names caught | Must-keep terms wrongly flagged | Which ones |
+| --- | --- | --- | --- |
+| Gemini | 9 of 9 | 0 of 17 | none |
+| Natural Language API | 8 of 9 (missed Linda Park) | 2 of 17 | Jenkins, Julia |
+| Cloud DLP | 9 of 9 | 4 of 17 | Jenkins, Johnson & Johnson, Django, Julia |
+
+Correction found along the way: the Build 3 header and the main README said "of 16". The answer key
+has 17 must-keep terms (3 + 3 + 3 + 4 + 4), and re-running the original scoring query reported 17 for
+both tools. The Gemini and Natural Language API results themselves did not change. Every mention was
+corrected.
+
+A sample of 200 real posting descriptions (random 1 percent table sample of `jobs_curated.postings`),
+counts only, no text printed:
+
+| Type | Findings | Postings affected |
+| --- | --- | --- |
+| Person names | 233 | 78 of 200 |
+| Email addresses | 12 | 11 of 200 |
+| Phone numbers | 3 | 3 of 200 |
+
+There is no answer key for real postings, so the name count is an upper bound: on the resume test the
+same detector flagged tool and company names as people. The email and phone counts were not checked.
+
+Cost: 855,913 bytes inspected in total. At the worst-case $3 per GB that is under $0.003.
+
+What was measured: on the resume test set DLP matched Gemini on catching names and beat the Natural
+Language API on the name it missed, but flagged 4 tools or companies as people where Gemini flagged
+none.
+
+What was not measured, so these are expectations, not results: DLP is a rule-and-pattern service, so I
+would expect it to suit emails, phone numbers and ID formats, and it is priced per byte, repeatable and
+part of the governance tooling (inspection jobs, de-identification, audit). A language model reads the
+context around a word, which is what the tool-versus-person traps test. Not tried: tuning DLP's
+sensitivity or adding exclusion rules, other info types, Gemini on the posting sample, or DLP accuracy
+on real postings.
 
 ## What this does not prove
 
@@ -119,8 +163,7 @@ Limits to be clear about:
 - The Pub/Sub service agent holds `bigquery.dataEditor`. Its origin is not confirmed.
 - `gh-eval` holds `aiplatform.user` at project level. Narrower than before, but not scoped to a
   resource.
-- Not done in this module yet: Cloud DLP versus the Gemini redaction build, and the scheduled
-  data-quality gate with alerting.
+- Not done in this module yet: the scheduled data-quality gate with alerting.
 - Cost of this session: no billable resources were created. The Data Catalog API and policy tags
   are free; the test queries scanned only small columns.
 
@@ -129,3 +172,4 @@ Limits to be clear about:
 - `01_least_privilege.sh` - the commands that were run, in order, as a record. Not meant to be
   re-run blindly.
 - `02_policy_tags.sh` - the same, for the taxonomy, tag and column tagging.
+- `03_dlp_inspect.py` - the DLP inspection script (`resumes` and `postings` modes), as run in Cloud Shell.
