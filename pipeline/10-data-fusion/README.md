@@ -75,4 +75,9 @@ I'd use Data Fusion for fast, visible ingestion and cleanup, and code for anythi
 - Run once by hand; not scheduled or orchestrated. The exported JSON contains a default `schedule` field that was never enabled.
 - The default compute service account also holds `roles/editor`, which is much broader than this pipeline needs. To be tightened in the IAM module.
 - The Data Fusion instance was deleted after verification. The pipeline definition lives only in the exported JSON in this folder.
-- Cost: not yet measured. To be filled in from the Billing page.
+- Cost, from the Billing report for 2026-12-04 to 2026-12-15 (grouped by service): no Cloud Data Fusion line
+  appears. Google's pricing page lists Basic edition at $1.80 per instance-hour with the first 120 hours per
+  month per account free, which fits an instance that existed for about an hour (https://cloud.google.com/data-fusion/pricing).
+  Pipeline runs are billed as Dataproc clusters. Compute Engine went from $0.05 (report to Dec 13) to $0.17 (report
+  to Dec 15), with the new charge on Dec 13, the day of this run; that may be the Dataproc workers, but I have not
+  confirmed it from a per-SKU breakdown. The report also shows no separate Dataproc line.

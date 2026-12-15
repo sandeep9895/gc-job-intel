@@ -210,12 +210,13 @@ Not tested:
 - **No freshness check.** The gate checks what is in `jobs_curated.postings`, not how recent it is. With
   Composer deleted nothing refreshes that table, so a pass says the content is sound, not that it is
   current.
-- Delivery to more than one address, and the cost of the alert policy (not yet read off the Billing page).
+- Delivery to more than one address, and the cost of the alert policy (no Monitoring or Logging line had appeared on the
+  Billing report for 2026-12-04 to 2026-12-15 when I read it, which can lag; recorded as not yet visible, not as zero).
 
 ## What this does not prove
 
 - **No pipeline was re-run under its new account.** Composer, Data Fusion and Bigtable are deleted;
-  recreating them to re-test would cost money (Data Fusion alone about $1.80 an hour). They are
+  recreating them to re-test would cost money (Data Fusion Basic lists at $1.80 an hour, though the first 120 hours a month are free; Dataproc workers and Composer would still bill). They are
   documented as designed and checked by impersonation, not re-run.
 - Future Dataflow jobs must pass `--service_account_email` for `beam-runner`; otherwise they start
   under the default account, which no longer has enough access.
@@ -229,9 +230,11 @@ Not tested:
   resource.
 - Alert policy timing was reset after the test to 1 hour between notifications and a 1 day autoclose;
   read back through the Monitoring API on 2026-12-15 (`period` 3600s, `autoClose` 86400s, policy enabled).
-- Cost: the gate's queries scan a few MB and scheduled queries carry no extra charge; the alert policy
-  and its log volume should be pennies at most, but I have not read the Monitoring or Logging lines off
-  the Billing page yet. The Data Catalog API and policy tags are free.
+- Cost: the gate's queries scan a few MB and scheduled queries carry no extra charge. The Billing report
+  for 2026-12-04 to 2026-12-15 (read 2026-12-15) shows a project total of $0.49: Cloud Composer $0.27,
+  Compute Engine $0.17, Cloud Dataflow $0.06, Networking $0.05 offset by a $0.05 saving, and Cloud Bigtable
+  and BigQuery $0.00. No Monitoring or Logging line had appeared yet, and billing can lag, so the alert's
+  cost is not yet measured; I expect pennies at most. The Data Catalog API and policy tags are free.
 
 ## Files
 
