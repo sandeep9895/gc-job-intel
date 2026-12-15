@@ -48,4 +48,6 @@ Bigtable's median was about 14x faster than BigQuery's for the same lookup.
   cross-checked row by row against it.
 - The Bigtable client printed Cloud Monitoring metrics-exporter errors during the run (a background
   client metrics write, unrelated to the data). The load was confirmed by the row count.
-- One node bills about $0.65 per hour with a one-hour minimum; the instance existed for about 6 minutes.
+- Cost, from the Billing report for 2026-12-04 to 2026-12-15: Cloud Bigtable $0.00. The instance existed for about
+  6 minutes. I earlier wrote that a node bills about $0.65 an hour with a one-hour minimum; $0.00 does not fit a
+  one-hour minimum and I did not verify the claim, so it is removed.
