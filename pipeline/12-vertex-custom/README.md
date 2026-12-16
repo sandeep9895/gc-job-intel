@@ -1,6 +1,6 @@
 # Module 6: custom training and Vertex AI endpoints
 
-Status: **in progress (started 2026-12-15).** Training, registry, endpoint deploy and scoring done and measured (2026-12-15); monitoring not yet done; endpoint still deployed at the time of this commit.
+Status: **in progress (started 2026-12-15).** Training, registry, endpoint deploy and scoring done and measured (2026-12-15); monitoring not yet done; endpoint undeployed (see below).
 
 ## Goal
 Retrain the ghost-job classifier as a Vertex AI custom job on the same leak-free features, register it,
@@ -89,3 +89,17 @@ request from Cloud Shell, compared with BigQuery ML `ghost_model_v1_fixedsplit` 
   (network and request handling), not model compute.
 - BigQuery ML has no always-on serving endpoint; its predictions come from a query, so there is no like-for-like
   per-request latency figure yet.
+
+## Endpoint undeployed (2026-12-15, about 19:34 local)
+`undeploy-model` run, then `describe` showed only `displayName: ghost-endpoint` and no `deployedModels`
+section, so no node is running. The node was deployed from about 19:00 to 19:34 (about 34 minutes; about 6 cents
+at the listed $0.1095 an hour, not yet checked against Billing). The empty endpoint, the registered model, the
+`gc-ml` image and the bucket still exist for a later redeploy; they are deleted at the end of the module.
+
+## Not done yet
+- Model monitoring with a skew alert. Google's documentation says the check interval can be set to no less than
+  1 hour, and the older service expects tabular AutoML or imported custom models and an analysis schema, so
+  whether this endpoint is compatible has not been tested. To be researched and done as its own sitting.
+- BigQuery ML boosted trees on the same split (`06_bqml_boosted_tree.sql`, written, not run).
+- Check that the endpoint reproduces the training job's logistic model on the same inputs.
+- Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and node.
