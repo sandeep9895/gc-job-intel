@@ -100,6 +100,27 @@ at the listed $0.1095 an hour, not yet checked against Billing). The empty endpo
 - Model monitoring with a skew alert. Google's documentation says the check interval can be set to no less than
   1 hour, and the older service expects tabular AutoML or imported custom models and an analysis schema, so
   whether this endpoint is compatible has not been tested. To be researched and done as its own sitting.
-- BigQuery ML boosted trees on the same split (`06_bqml_boosted_tree.sql`, written, not run).
 - Check that the endpoint reproduces the training job's logistic model on the same inputs.
 - Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and node.
+
+## BigQuery ML boosted trees on the same split (2026-12-15)
+`06_bqml_boosted_tree.sql`: `BOOSTED_TREE_CLASSIFIER`, 100 iterations, learn rate 0.1, depth 6, class weights on,
+trained on the training rows, scored on the 24,677 holdout rows. Settings were fixed before seeing the result.
+
+| Model (same fixed split) | ROC AUC | Precision @0.5 | Recall @0.5 |
+|---|---|---|---|
+| BigQuery ML logistic | 0.9028 | 0.188 | 0.704 |
+| Vertex custom, logistic | 0.9095 | 0.180 | 0.722 |
+| BigQuery ML boosted trees | 0.9426 | 0.168 | 0.802 |
+| Vertex custom, boosted trees | 0.9498 | 0.240 | 0.795 |
+
+- Reading: the AUC gain over logistic regression comes from using trees, not from Vertex. BigQuery ML trees are
+  0.007 AUC below the Vertex trees, within noise with about 440 stale postings in the holdout. Custom training was
+  not needed to get the better accuracy on this data.
+- Precision and recall at a fixed 0.5 cut-off depend on how class weighting shifts probabilities and are not a
+  fair basis for comparing the rows; AUC is the comparison. Tree settings are similar, not identical, across the
+  two platforms.
+- Wall-clock time: the BigQuery ML tree job took 1,067 s (about 18 min) and the BigQuery ML logistic job 34 s.
+  The Vertex job took about 18 min in total, of which the model fits were 3 s and 2.1 s. These are not like for
+  like: the Vertex figure is dominated by starting and stopping the machine.
+- BigQuery warned that the four columns with NULLs are imputed automatically; the same applies to this model.
