@@ -1,6 +1,6 @@
 # Module 6: custom training and Vertex AI endpoints
 
-Status: **in progress (started 2026-12-15).** Custom training job done and measured; model not yet registered or deployed.
+Status: **in progress (started 2026-12-15).** Training, registry, endpoint deploy and scoring done and measured (2026-12-15); monitoring not yet done; endpoint still deployed at the time of this commit.
 
 ## Goal
 Retrain the ghost-job classifier as a Vertex AI custom job on the same leak-free features, register it,
@@ -62,3 +62,30 @@ Submitted about 23:25. Provisioning messages ran until 23:36:28 and the job repo
 Training itself ran about 17 seconds (23:39:23 to 23:39:40). Teardown took from 23:40:01 to 23:43:23.
 Total about 18 minutes, of which the code was about 17 seconds. Whether Vertex bills the provisioning and
 teardown time is not yet confirmed; to be read from Billing.
+
+## Registry and endpoint (2026-12-15)
+Model `ghost-logistic-v1` registered (custom container, artifacts `gs://gc-job-intel-vertex/ghost-v1/model`).
+Endpoint `ghost-endpoint` created (free), then the model deployed on one `n1-standard-2` node
+(min 1, max 1 replica, service account `vertex-trainer`). Deploy took about 22 minutes. Google lists this
+node at $0.1095 an hour (us-central1, online prediction), billed from deployment until undeploy.
+
+## Scoring 100 postings through the endpoint (2026-12-15)
+`05_score_endpoint.py`: 100 holdout postings (50 stale, 50 not stale, fixed order), each sent as its own
+request from Cloud Shell, compared with BigQuery ML `ghost_model_v1_fixedsplit` on the same rows.
+
+| Measure | Vertex endpoint | BigQuery ML |
+|---|---|---|
+| ROC AUC on these 100 | 0.8744 | 0.8612 |
+| Latency, single posting (median / p95 / max) | 295 ms / 322 ms / 986 ms | not measured |
+| Latency, one request with all 100 | 344 ms | not measured |
+
+- With 50 stale and 50 not stale postings, an AUC has a sampling error of roughly 0.04, so 0.874 vs 0.861 is
+  not a difference. Both are a little under the 0.90 on the full holdout, which is normal for a small sample.
+- The largest difference between the two models' probabilities on any posting was 0.109. They are separately
+  trained models (different optimiser and imputation), so they are not expected to match exactly. This is not a
+  check that the endpoint reproduces the training job's model; that check was not done.
+- Latency was timed from Cloud Shell, whose location was not checked, so it includes network time. One request
+  of 100 postings took only about 50 ms more than one posting, so most of the 295 ms is fixed overhead
+  (network and request handling), not model compute.
+- BigQuery ML has no always-on serving endpoint; its predictions come from a query, so there is no like-for-like
+  per-request latency figure yet.
