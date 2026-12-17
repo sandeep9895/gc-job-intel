@@ -148,7 +148,7 @@ endpoint are all possible; none was tested). If an alert is needed in production
 (non-custom-container) model, or compute drift myself from the request log table with a scheduled BigQuery query.
 
 ## Not done yet
-- Whether the skew alert fires. Two attempts, about 3.5 hours of node time in total, produced the baseline half only.
+- Whether the skew alert fires. Two attempts, about 3 hours of node time in total (1 h 2 min + 2 h 3 min), produced the baseline half only.
 - Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and nodes
   (Billing lags by hours to days).
 
