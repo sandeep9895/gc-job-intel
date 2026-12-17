@@ -109,7 +109,7 @@ Scoring the same 100 holdout postings with `ML.PREDICT` on `ghost_model_v1_fixed
 overhead. It is not comparable to the endpoint's per-posting latency (median 295 ms, batch of 100 in 344 ms),
 because BigQuery ML has no always-on endpoint.
 
-## Model monitoring set-up (2026-12-17, result pending)
+## Model monitoring set-up (2026-12-17, skew alert not observed)
 Vertex Model Monitoring v1 on the endpoint, hourly, every request logged, 0.3 skew threshold on all 9 features,
 `ghost_monitor_baseline` (the 99,172 training rows) as the baseline, alert by email and to Cloud Logging.
 What went wrong on the way, kept because the next person will hit the same things:
@@ -129,11 +129,28 @@ normal rows and about 3,000 skewed requests at 01:58, plus about 2,525 more skew
 other 475 of that batch failed with a 401 because `08_send_traffic.py` fetches one access token at the start and
 it went stale mid-run; the script now asks for a new token every 10 minutes and retries once on a 401). Whether a skew alert fires is therefore still untested.
 
+## Model monitoring retry (2026-12-17, 03:28 to 05:31 local): alert not observed
+Because the first attempt ended before any serving analysis, the model was redeployed (about 03:28 to 03:47) and a new
+job (`ghost-skew-monitor-v3`) was created with all nine thresholds at 0.3, the same baseline table and `is_stale`
+as the target. `describe` confirmed the skew config, the baseline and the new deployed-model ID. Traffic sent:
+1,100 normal requests (all ok), then two batches of 3,000 skewed requests (all ok, no errors; the token fix worked).
+The request log table held 4,100 rows after the first skewed batch, exactly 1,100 + 3,000, so logging worked this time.
+What happened next: the baseline statistics half was produced (11 per-feature entries in the job's output folder), the
+job stayed `JOB_STATE_RUNNING`, but through 05:30 the output folder never showed any serving-side or skew output, no
+`latestMonitoringPipelineMetadata` appeared, `nextScheduleTime` stayed at 09:00Z (04:00 local) while two hourly
+boundaries passed, and no alert email arrived. A Cloud Logging read for the job's resource type returned nothing
+(the filter may not have matched; this is not evidence either way). The job was paused and the model undeployed at
+05:30. Node time about 2 h 3 min, roughly $0.23 at list price, not yet checked against Billing.
+Conclusion, kept narrow: monitoring was configured correctly and its baseline half ran, but I did **not** see a
+skew alert fire, so alerting is **not** verified on this endpoint. I do not know why the live-traffic analysis never
+ran (schedule not advancing, analysis latency longer than two hours, or a limitation of monitoring a custom-container
+endpoint are all possible; none was tested). If an alert is needed in production, test it first on a Vertex-built
+(non-custom-container) model, or compute drift myself from the request log table with a scheduled BigQuery query.
+
 ## Not done yet
-- Whether the skew alert fires. The endpoint was undeployed (2026-12-17, about 02:29 local; node up about 1 h 2 min,
-  roughly $0.11 at list price, not yet checked against Billing) and the monitoring job paused before any serving
-  analysis appeared. Redoing it needs a redeploy and a new monitoring job, because the job is tied to the deployed model.
-- Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and node.
+- Whether the skew alert fires. Two attempts, about 3.5 hours of node time in total, produced the baseline half only.
+- Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and nodes
+  (Billing lags by hours to days).
 
 ## BigQuery ML boosted trees on the same split (2026-12-15)
 `06_bqml_boosted_tree.sql`: `BOOSTED_TREE_CLASSIFIER`, 100 iterations, learn rate 0.1, depth 6, class weights on,
