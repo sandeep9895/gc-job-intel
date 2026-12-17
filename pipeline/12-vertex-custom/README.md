@@ -127,7 +127,7 @@ older Model Monitoring service did accept this custom-container endpoint and its
 and the endpoint undeployed so the node would stop billing overnight. Logged traffic at that point: about 1,240
 normal rows and about 3,000 skewed requests at 01:58, plus about 2,525 more skewed requests at 02:26-02:28 (the
 other 475 of that batch failed with a 401 because `08_send_traffic.py` fetches one access token at the start and
-it expired mid-run; the script needs to refresh the token). Whether a skew alert fires is therefore still untested.
+it went stale mid-run; the script now asks for a new token every 10 minutes and retries once on a 401). Whether a skew alert fires is therefore still untested.
 
 ## Not done yet
 - Whether the skew alert fires. The endpoint was undeployed (2026-12-17, about 02:29 local; node up about 1 h 2 min,
