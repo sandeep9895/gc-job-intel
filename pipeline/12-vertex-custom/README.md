@@ -121,10 +121,18 @@ What went wrong on the way, kept because the next person will hit the same thing
 - The first batch of 1,100 requests logged only 143 rows (cause not found); a second batch of 1,100 logged about
   1,096. Of 3,000 skewed requests, 2 failed with a 502 (0.07%).
 - The job stays `JOB_STATE_PENDING` with `scheduleState: OFFLINE` until its first scheduled run.
-The skew test itself (about 1,240 normal rows and about 3,000 skewed requests in the log) has not produced a result yet.
+What the job did produce, by 02:24 local: statistics for all 9 features computed from the baseline table (so the
+older Model Monitoring service did accept this custom-container endpoint and its feature schema), and state
+`JOB_STATE_RUNNING`. No serving-side comparison or skew anomaly had been written by 02:29, when the job was paused
+and the endpoint undeployed so the node would stop billing overnight. Logged traffic at that point: about 1,240
+normal rows and about 3,000 skewed requests at 01:58, plus about 2,525 more skewed requests at 02:26-02:28 (the
+other 475 of that batch failed with a 401 because `08_send_traffic.py` fetches one access token at the start and
+it expired mid-run; the script needs to refresh the token). Whether a skew alert fires is therefore still untested.
 
 ## Not done yet
-- Whether the skew alert fires (job still pending at 02:09 local on 2026-12-17).
+- Whether the skew alert fires. The endpoint was undeployed (2026-12-17, about 02:29 local; node up about 1 h 2 min,
+  roughly $0.11 at list price, not yet checked against Billing) and the monitoring job paused before any serving
+  analysis appeared. Redoing it needs a redeploy and a new monitoring job, because the job is tied to the deployed model.
 - Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and node.
 
 ## BigQuery ML boosted trees on the same split (2026-12-15)
