@@ -96,11 +96,35 @@ section, so no node is running. The node was deployed from about 19:00 to 19:34 
 at the listed $0.1095 an hour, not yet checked against Billing). The empty endpoint, the registered model, the
 `gc-ml` image and the bucket still exist for a later redeploy; they are deleted at the end of the module.
 
+## Endpoint reproduces the saved model (2026-12-17)
+`09_check_endpoint_matches_model.py` scores 200 holdout postings offline with the training job's `model.joblib`,
+sends the same 200 to the endpoint in one request, and compares. Result: all 200 returned, largest difference
+4.4e-16, mean 3.3e-17 (`RESULT: MATCH`). 62 of the 200 postings had at least one missing value, so the null
+handling matches too. The script carries its own copy of `prepare()` from `trainer/features.py`, so it checks the
+deployed container against the saved model, and checks the container's feature code only as far as the two copies agree.
+
+## BigQuery ML scoring time (2026-12-17)
+Scoring the same 100 holdout postings with `ML.PREDICT` on `ghost_model_v1_fixedsplit` took 3.26 s, 2.49 s and
+2.45 s in three runs from Cloud Shell. This is a batch query and the figure is mostly BigQuery's fixed per-query
+overhead. It is not comparable to the endpoint's per-posting latency (median 295 ms, batch of 100 in 344 ms),
+because BigQuery ML has no always-on endpoint.
+
+## Model monitoring set-up (2026-12-17, result pending)
+Vertex Model Monitoring v1 on the endpoint, hourly, every request logged, 0.3 skew threshold on all 9 features,
+`ghost_monitor_baseline` (the 99,172 training rows) as the baseline, alert by email and to Cloud Logging.
+What went wrong on the way, kept because the next person will hit the same things:
+- The first job was created without `--feature-thresholds`. `describe` showed only an empty drift config and no
+  skew config, so it could never have raised a skew alert. It was deleted and recreated with all nine features listed.
+  Check `describe` for `trainingPredictionSkewDetectionConfig` after creating a job; "submitted successfully" does not show it.
+- The endpoint's own logging setting reads `null`; the job logs to its own BigQuery table
+  (`model_deployment_monitoring_<endpoint id>.serving_predict`).
+- The first batch of 1,100 requests logged only 143 rows (cause not found); a second batch of 1,100 logged about
+  1,096. Of 3,000 skewed requests, 2 failed with a 502 (0.07%).
+- The job stays `JOB_STATE_PENDING` with `scheduleState: OFFLINE` until its first scheduled run.
+The skew test itself (about 1,240 normal rows and about 3,000 skewed requests in the log) has not produced a result yet.
+
 ## Not done yet
-- Model monitoring with a skew alert. Google's documentation says the check interval can be set to no less than
-  1 hour, and the older service expects tabular AutoML or imported custom models and an analysis schema, so
-  whether this endpoint is compatible has not been tested. To be researched and done as its own sitting.
-- Check that the endpoint reproduces the training job's logistic model on the same inputs.
+- Whether the skew alert fires (job still pending at 02:09 local on 2026-12-17).
 - Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and node.
 
 ## BigQuery ML boosted trees on the same split (2026-12-15)
