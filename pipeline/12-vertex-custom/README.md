@@ -173,7 +173,7 @@ false alarm on normal traffic. It does **not** show that Vertex Model Monitoring
 observed) and it is not Vertex's algorithm. It is also a manual query, not a scheduled alert.
 
 ## Not done yet
-- Whether the skew alert fires. Two attempts, about 3 hours of node time in total (1 h 2 min + 2 h 3 min), produced the baseline half only.
+- Whether Vertex's own skew alert fires. Two attempts, about 3 hours of node time in total (1 h 2 min + 2 h 3 min), produced the baseline half only. The BigQuery check above covers detection, not Vertex's alerting.
 - Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and nodes
   (Billing lags by hours to days).
 
