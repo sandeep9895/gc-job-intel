@@ -1,6 +1,6 @@
 # Module 8: cleaning the raw postings with Pandas
 
-Status: **built and run on the real file 2026-12-19** (Cloud Shell, pandas 3.1.2, numpy 2.4.6). The Billing cost has not been checked;
+Status: **closed 2026-12-19; built and run on the real file** (Cloud Shell, pandas 3.1.2, numpy 2.4.6). The Billing cost has not been checked;
 the run copied one 517 MB file inside Google's network and ran one small read-only BigQuery query, and created no cloud resource.
 
 ## Goal
