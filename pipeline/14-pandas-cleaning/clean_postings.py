@@ -88,18 +88,34 @@ print(df["salary_source"].value_counts().to_frame("rows").assign(pct=lambda x: (
 
 # %% [markdown]
 # ## 5. Normalize locations
-# Split "City, ST" into city and a validated two-letter state; keep country-only and region-only values as they are but flagged.
+# Classify each location string and split out what can be split safely:
+# "City, ST" becomes city and a validated state code; "Texas, United States" is state-level; "... Metropolitan Area",
+# "... Bay Area" and similar are metro areas; "United States" alone is country-only. Anything else is left as it is and counted.
 
 # %%
-STATES = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split())
+STATE_NAMES = {"Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA", "Colorado": "CO",
+               "Connecticut": "CT", "Delaware": "DE", "District Of Columbia": "DC", "Florida": "FL", "Georgia": "GA",
+               "Hawaii": "HI", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA", "Kansas": "KS",
+               "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME", "Maryland": "MD", "Massachusetts": "MA",
+               "Michigan": "MI", "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO", "Montana": "MT",
+               "Nebraska": "NE", "Nevada": "NV", "New Hampshire": "NH", "New Jersey": "NJ", "New Mexico": "NM",
+               "New York": "NY", "North Carolina": "NC", "North Dakota": "ND", "Ohio": "OH", "Oklahoma": "OK",
+               "Oregon": "OR", "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC", "South Dakota": "SD",
+               "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT", "Virginia": "VA", "Washington": "WA",
+               "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY"}
+STATES = set(STATE_NAMES.values())
 loc = df["location"].str.replace(r"\s+", " ", regex=True).str.strip()
 parts = loc.str.extract(r"^(?P<city>.+?),\s*(?P<state>[A-Za-z]{2})$")
 state = parts["state"].str.upper()
 ok = state.isin(STATES)
-df["loc_state"] = state.where(ok)
+name_part = loc.str.extract(r"^(?P<name>[A-Za-z .]+),\s*United States$")["name"].str.title()
+state_only = name_part.isin(STATE_NAMES.keys())
+metro = loc.str.contains(r"(?:Metropolitan Area|Bay Area|Metroplex|Area)$", regex=True)
+df["loc_state"] = state.where(ok).fillna(name_part.map(STATE_NAMES).where(state_only))
 df["loc_city"] = parts["city"].str.title().where(ok)
 df["location_clean"] = np.where(b(ok), df["loc_city"] + ", " + df["loc_state"], loc)
-df["loc_kind"] = np.select([b(ok), b(loc.str.casefold().eq("united states")), b(loc.isna())], ["city_state", "country_only", "missing"], "other")
+df["loc_kind"] = np.select([b(ok), b(state_only), b(metro), b(loc.str.casefold().eq("united states")), b(loc.isna())],
+                           ["city_state", "state_only", "metro_area", "country_only", "missing"], "other")
 print(df["loc_kind"].value_counts().to_frame("rows"))
 print("distinct raw locations:", df["location"].nunique(), "-> distinct cleaned:", df["location_clean"].nunique())
 print("most common values left as 'other':")
