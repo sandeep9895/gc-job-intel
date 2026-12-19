@@ -1,6 +1,6 @@
 # Module 7: evaluating a GenAI feature (fit scoring) and a mini RAG
 
-Status: **measured 2026-12-19; cost check and close-out pending.** Everything below was run in BigQuery with Gemini
+Status: **closed 2026-12-19, except the Billing figure, which Google had not posted yet (see Cost).** Everything below was run in BigQuery with Gemini
 and a text-embedding model called from SQL, pay per call, nothing left running.
 
 ## Who made what (read this first)
