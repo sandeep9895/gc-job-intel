@@ -1,7 +1,7 @@
 # Module 8: cleaning the raw postings with Pandas
 
-Status: **in progress (started 2026-12-19).** The notebook has been run end-to-end on synthetic data to check the code,
-but **not yet on the real postings file**, so there are no real results below yet.
+Status: **built and run on the real file 2026-12-19** (Cloud Shell, pandas 3.1.2, numpy 2.4.6). The Billing cost has not been checked;
+the run copied one 517 MB file inside Google's network and ran one small read-only BigQuery query, and created no cloud resource.
 
 ## Goal
 Show Pandas and NumPy work on the project's own data: clean the raw LinkedIn postings CSV in a notebook, then reproduce one
@@ -24,8 +24,38 @@ BigQuery curated-layer result in Pandas and diff the two.
 It copies the raw CSV from the lake bucket, runs the reference query into `bq_aggregates.csv`, executes the notebook and prints
 the diff. Nothing is written back to BigQuery or the bucket.
 
-## Results
-Pending the first run on the real file.
+## Results (123,849 raw postings)
+
+**Diff against BigQuery: 41 of 41 aggregates match, 0 differences.** Compared: raw and curated row counts (123,849 both),
+distinct companies, reposted rows, sum and average of `days_open`, remote rows, rows by work type and by experience level,
+first and last listed date, salary rows and average salary, and the apply-rate-by-age table. A match shows the Pandas
+version applies the same rules as the SQL; it does not show the rules are right.
+
+Apply rate by posting age, reproduced from Pandas (matches `03_apply_rate_by_age.sql`):
+
+| Posting age | Postings with applies | Apply rate |
+|---|---|---|
+| Same day | 22,311 | 19.8% |
+| 1 to 7 days | 660 | 10.4% |
+| 8 to 30 days | 327 | 6.2% |
+| 30+ days | 21 | 7.2% |
+
+What the cleaning found:
+- **Missing values:** `closed_time` 99.1%, `med_salary` 94.9%, `remote_allowed` 87.7%, `applies` 81.2%, `min_salary` and
+  `max_salary` 75.9%, `pay_period` and `normalized_salary` 70.9%, experience level 23.7%, `views` and `company_name` 1.4%.
+- **Duplicates:** no repeated `job_id`, so keeping the latest row per `job_id` removed 0 rows (BigQuery's equivalent step also
+  removed none). 4,674 near-duplicates (different `job_id`, same company, title, location and description text; 3.8%) are
+  flagged, not removed.
+- **Salaries:** 36,073 postings (29.1%) have a salary; 87,776 (70.9%) do not. The planned "derive a yearly figure from min, median
+  or max and the pay period" rule added **0 rows**: wherever a pay period exists, `normalized_salary` already exists. Missing
+  salaries cannot be recovered from the other columns in this file, so they stay missing. Nothing was averaged in.
+- **Locations:** 105,088 "City, ST" (parsed to city and state), 8,125 country-only, 5,125 metro areas, 3,896 state-level,
+  1,615 left as other (1.3%; for example "Greater Houston" and "Los Angeles, California, United States"). Distinct location
+  strings stayed 8,526 before and after, so the raw values were already consistent and nothing merged; the step added structure,
+  not de-duplication. A first version left 10,636 rows as other; adding state-level and metro-area classes brought it to 1,615.
+- **Posting age:** 113,185 same day (91.4%), 8,442 at 1 to 7 days (6.8%), 2,192 at 8 to 30 days (1.8%), 30 at over 30 days.
+  `days_open` averages 0.5 and peaks at 135; days to expiry ranges from 3 to 180.
 
 ## Not done
-Pending.
+- Cleaned data is not written anywhere; this module only reproduces and checks the curated layer.
+- Remaining 1,615 location strings are not classified; near-duplicates are flagged but their effect on the ghost-job model is not tested.
