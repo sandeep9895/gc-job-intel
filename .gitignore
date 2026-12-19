@@ -5,3 +5,6 @@ data/
 .DS_Store
 __pycache__/
 *.pyc
+
+# Module 7 evaluation data is small and fictional, so it is tracked
+!pipeline/13-genai-eval/*.csv
