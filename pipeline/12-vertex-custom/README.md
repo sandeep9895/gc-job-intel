@@ -1,6 +1,6 @@
 # Module 6: custom training and Vertex AI endpoints
 
-Status: **in progress (started 2026-12-15).** Training, registry, endpoint deploy and scoring done and measured (2026-12-15); monitoring not yet done; endpoint undeployed (see below).
+Status: **in progress (started 2026-12-15).** Training, registry, endpoint deploy, scoring, the monitoring attempts, a BigQuery skew check and the Billing check are done and measured. Vertex's own skew alert was **not observed**. Endpoint undeployed and monitoring job paused (see below). Not closed: cleanup pending.
 
 ## Goal
 Retrain the ghost-job classifier as a Vertex AI custom job on the same leak-free features, register it,
@@ -60,8 +60,8 @@ Same 99,172 training rows and 24,677 holdout rows as the BigQuery ML baseline. T
 ## Wall-clock time for the job (from the job log, UTC)
 Submitted about 23:25. Provisioning messages ran until 23:36:28 and the job reported running at 23:39:31.
 Training itself ran about 17 seconds (23:39:23 to 23:39:40). Teardown took from 23:40:01 to 23:43:23.
-Total about 18 minutes, of which the code was about 17 seconds. Whether Vertex bills the provisioning and
-teardown time is not yet confirmed; to be read from Billing.
+Total about 18 minutes, of which the code was about 17 seconds. Billing (2026-12-19) shows 0.03 core-hours of
+training usage at $0.00, so the 18 minutes of wall clock were not billed as machine time.
 
 ## Registry and endpoint (2026-12-15)
 Model `ghost-logistic-v1` registered (custom container, artifacts `gs://gc-job-intel-vertex/ghost-v1/model`).
@@ -172,10 +172,52 @@ What this shows and does not show: the skew is detectable from the logged traffi
 false alarm on normal traffic. It does **not** show that Vertex Model Monitoring's own alert works (still not
 observed) and it is not Vertex's algorithm. It is also a manual query, not a scheduled alert.
 
+## What it cost (Billing, 2026-12-19)
+Billing Reports, 15 to 19 December, project `gc-job-intel`, grouped by SKU. Total **$0.48**, all of it Vertex AI;
+BigQuery and Cloud Storage $0.00 (BigQuery ML training and scoring, the skew check and the monitoring log writes all
+stayed inside the free allowance; the log writes were 13.59 MiB of streaming inserts). No Artifact Registry, Cloud Build
+or Compute lines appeared.
+
+| Item | Usage | Cost |
+|---|---|---|
+| Online prediction, CPU (endpoint node) | 5.32 core-hours | $0.19 |
+| Online prediction, memory (endpoint node) | 19.94 GiB-hours | $0.10 |
+| ML Monitoring, model analysis data volume | 0.05 GiB | $0.19 |
+| Custom training (the job) | 0.03 core-hours | $0.00 |
+| **Total** | | **$0.48** |
+
+- The node is 2 cores and 7.5 GiB, so both prediction lines equal **2.66 billed node-hours**: $0.29, about $0.109 an
+  hour, matching the $0.1095 list price. I had counted about 3.65 node-hours of wall clock over the three deploys;
+  the bill shows 2.66 and I do not know why the difference. A node left up all month would cost about $79 (730 h at list price).
+- Model Monitoring cost $0.19, as much as the node CPU, and produced no live result. My earlier estimate
+  (about $0.02 for the 6.4 MB baseline) was about ten times too low. Likely cause: three jobs were created
+  (two deleted) and each analyzed the baseline; that was not checked.
+- Billing lags and its day boundaries do not match local time, so the per-day bars were not used.
+
+## Side-by-side: BigQuery ML vs Vertex custom (same 24,677-row holdout, about 440 stale)
+| | BigQuery ML | Vertex custom job + endpoint |
+|---|---|---|
+| AUC, logistic regression | 0.9028 | 0.9095 |
+| AUC, boosted / gradient-boosted trees | 0.9426 | 0.9498 |
+| Scoring latency | batch `ML.PREDICT`, 100 postings: 2.45 to 3.26 s (mostly per-query overhead; no always-on endpoint exists) | one posting per request: median 295 ms, p95 322 ms; 100 in one request: 344 ms (logistic model; the trees were not deployed) |
+| Cost measured | $0.00 (inside the free allowance) | $0.48 total: nodes $0.29 for 2.66 h, monitoring $0.19, training $0.00 |
+| Cost if left running | nothing to leave running | about $0.109 an hour, about $79 a month for one always-on node |
+| Operational effort | one SQL statement per model (`02`, `06`); no images, accounts or nodes | container (5 trainer files), Artifact Registry repo and an IAM fix for the build, service account, job config, model registry, endpoint, 20 to 22 min per deploy, and a monitoring service that took three set-ups and never produced a live result |
+
+Differences of about 0.01 AUC are noise at this holdout size. The 0.04 gain from trees over logistic regression is
+real on this data and comes from the model family; both platforms reached it.
+
+**Which to use, with the numbers.** For scoring postings in batch (a daily table of ghost-job scores) BigQuery ML:
+equal accuracy class, $0.00 against about $79 a month for an always-on node, one SQL statement against a container
+and endpoint. A custom endpoint is only worth it if something needs a score in a few hundred milliseconds for one
+posting at a time (for example, scoring a posting at the moment it is submitted), or needs model code BigQuery ML
+does not offer. For monitoring, the BigQuery skew check above is free and I have seen it work; Vertex's own monitor
+cost $0.19 here and I never saw it alert.
+
 ## Not done yet
 - Whether Vertex's own skew alert fires. Two attempts, about 3 hours of node time in total (1 h 2 min + 2 h 3 min), produced the baseline half only. The BigQuery check above covers detection, not Vertex's alerting.
-- Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and nodes
-  (Billing lags by hours to days).
+- Cleanup of the Module 6 resources (endpoint, registered model, `gc-ml` repo and image, bucket, service account,
+  monitoring job and its logging dataset) after confirmation.
 
 ## BigQuery ML boosted trees on the same split (2026-12-15)
 `06_bqml_boosted_tree.sql`: `BOOSTED_TREE_CLASSIFIER`, 100 iterations, learn rate 0.1, depth 6, class weights on,
