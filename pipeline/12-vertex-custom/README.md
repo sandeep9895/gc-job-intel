@@ -1,6 +1,6 @@
 # Module 6: custom training and Vertex AI endpoints
 
-Status: **in progress (started 2026-12-15).** Training, registry, endpoint deploy, scoring, the monitoring attempts, a BigQuery skew check and the Billing check are done and measured. Vertex's own skew alert was **not observed**. Endpoint undeployed and monitoring job paused (see below). Not closed: cleanup pending.
+Status: **closed 2026-12-19 (started 2026-12-15).** Training, registry, endpoint deploy, scoring, the monitoring attempts, a BigQuery skew check and the Billing check are done and measured. Vertex's own skew alert was **not observed**. All Module 6 cloud resources deleted (see Cleanup). Vertex's own skew alert remains unverified.
 
 ## Goal
 Retrain the ghost-job classifier as a Vertex AI custom job on the same leak-free features, register it,
@@ -214,10 +214,16 @@ posting at a time (for example, scoring a posting at the moment it is submitted)
 does not offer. For monitoring, the BigQuery skew check above is free and I have seen it work; Vertex's own monitor
 cost $0.19 here and I never saw it alert.
 
-## Not done yet
-- Whether Vertex's own skew alert fires. Two attempts, about 3 hours of node time in total (1 h 2 min + 2 h 3 min), produced the baseline half only. The BigQuery check above covers detection, not Vertex's alerting.
-- Cleanup of the Module 6 resources (endpoint, registered model, `gc-ml` repo and image, bucket, service account,
-  monitoring job and its logging dataset) after confirmation.
+## Cleanup (2026-12-19)
+Deleted and checked with list commands afterwards: monitoring job, endpoint, registered model `ghost-logistic-v1`,
+Artifact Registry repo `gc-ml` (with its images), buckets `gc-job-intel-vertex` (model files) and the Cloud Build staging
+bucket, service account `vertex-trainer`, and the monitoring request-log dataset. Kept: the BigQuery ML models and the
+`ghost_training_split` and `ghost_monitor_baseline` tables (free to store), and a small Google-created monitoring bucket.
+Because the model bucket and the log dataset are gone, `05_score_endpoint.py`, `09_check_endpoint_matches_model.py` and
+`10_skew_check_from_log.sql` cannot be rerun without retraining and redeploying; their results are recorded above.
+
+## Not done
+- Vertex's own skew alert was never observed (two attempts, see above). Only the BigQuery check was verified.
 
 ## BigQuery ML boosted trees on the same split (2026-12-15)
 `06_bqml_boosted_tree.sql`: `BOOSTED_TREE_CLASSIFIER`, 100 iterations, learn rate 0.1, depth 6, class weights on,
