@@ -147,6 +147,31 @@ ran (schedule not advancing, analysis latency longer than two hours, or a limita
 endpoint are all possible; none was tested). If an alert is needed in production, test it first on a Vertex-built
 (non-custom-container) model, or compute drift myself from the request log table with a scheduled BigQuery query.
 
+## Skew check computed from the request log (2026-12-19)
+`10_skew_check_from_log.sql` is my own substitute for the Vertex alert that never fired. It reads the 14,061 postings
+the monitoring job logged in `serving_predict`, splits them into traffic batches (a gap over 120 s starts a new
+batch, batches under 500 postings left out), and compares each batch with `ghost_monitor_baseline` (the 99,172
+training rows): largest category-share difference for categorical and boolean features, Jensen-Shannon divergence
+(log base 2) over the baseline's 10 quantile bins for numeric ones, against the same 0.3 threshold. One read-only query,
+well under a cent. Times below are local (Dec 17):
+
+| Batch | Postings | desc_len | other_post | stale_rate | exp_level | work_type | app_type | remote | salary | senior | Over 0.3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 01:56 (normal and skewed merged) | 4,093 | 0.31 | 0.17 | 0.37 | 0.02 | 0.73 | 0.02 | 0.65 | 0.02 | 0.00 | 4 features |
+| 02:25 skewed | 2,525 | 0.60 | 0.42 | 0.78 | 0.02 | 1.00 | 0.01 | 0.88 | 0.02 | 0.01 | 5 features |
+| 03:48 **normal** | 1,100 | 0.00 | 0.00 | 0.00 | 0.03 | 0.03 | 0.03 | 0.02 | 0.03 | 0.00 | none |
+| 03:53 skewed | 3,000 | 0.59 | 0.42 | 0.78 | 0.01 | 1.00 | 0.01 | 0.88 | 0.02 | 0.01 | 5 features |
+| 04:31 skewed | 3,000 | 0.59 | 0.42 | 0.78 | 0.01 | 1.00 | 0.01 | 0.88 | 0.02 | 0.01 | 5 features |
+
+Reading: the normal batch stays at 0.03 or below on every feature (no false alarm). Each skewed batch crosses 0.3 on
+exactly the five features `08_send_traffic.py` distorts and stays at 0.02 or below on the four it leaves alone. The
+01:56 row is diluted because about 1,100 normal and 3,000 skewed postings were sent within two minutes of each other
+and landed in one batch; its `company_other_postings` stays at 0.17 for that reason. The 03:53 and 04:31 rows are
+identical because the same random seed resampled the same 3,000 postings.
+What this shows and does not show: the skew is detectable from the logged traffic and this check raises it with no
+false alarm on normal traffic. It does **not** show that Vertex Model Monitoring's own alert works (still not
+observed) and it is not Vertex's algorithm. It is also a manual query, not a scheduled alert.
+
 ## Not done yet
 - Whether the skew alert fires. Two attempts, about 3 hours of node time in total (1 h 2 min + 2 h 3 min), produced the baseline half only.
 - Cost and operational-effort columns of the side-by-side table; Billing for the training job, build and nodes
