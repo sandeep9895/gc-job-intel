@@ -1,6 +1,6 @@
 # Module 7: evaluating a GenAI feature (fit scoring) and a mini RAG
 
-Status: **closed 2026-12-19, except the Billing figure, which Google had not posted yet (see Cost).** Everything below was run in BigQuery with Gemini
+Status: **closed 2026-12-19; the Billing figure was checked on 2026-12-20 (see Cost).** Everything below was run in BigQuery with Gemini
 and a text-embedding model called from SQL, pay per call, nothing left running.
 
 ## Who made what (read this first)
@@ -102,7 +102,14 @@ matches, so these numbers are easier than searching all 123,849 postings.
 - Cost: see below.
 
 ## Cost
-Pending the Billing check (cap for this module was $1).
+Checked in Cloud Billing, Reports, grouped by SKU, for 2026-12-19 (the day this ran) on 2026-12-20. Cap for this module was $1.
+- Gemini 3.8 Flash text output (batch predictions): $0.04 (10,675 count).
+- Gemini 3.8 Flash text input: $0.02 (20,918 count).
+- Text embedding: $0.01 (460,037 count).
+- Everything else that day (BigQuery storage, Cloud Storage operations, one inter-region transfer): $0.00 at the report's precision.
+The usage lines add to $0.07; the report's subtotal and total for the two days are **$0.04**. The page also shows $0.03 in savings,
+which I take to be the difference; I did not open the credit breakdown to confirm. Either way it is under 10 cents, well under the cap.
+That day's total also includes Module 8's work (below), which cost $0.00.
 
 ## Files
 `make_pairs.py`, `pairs.csv`, `labels_*.csv` (both raters), `02`..`07` scoring and report SQL, `08`..`10` bias test,

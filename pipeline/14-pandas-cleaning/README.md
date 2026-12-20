@@ -1,7 +1,6 @@
 # Module 8: cleaning the raw postings with Pandas
 
-Status: **closed 2026-12-19; built and run on the real file** (Cloud Shell, pandas 3.1.2, numpy 2.4.6). The Billing cost has not been checked;
-the run copied one 517 MB file inside Google's network and ran one small read-only BigQuery query, and created no cloud resource.
+Status: **closed 2026-12-19; built and run on the real file** (Cloud Shell, pandas 3.1.2, numpy 2.4.6). The run copied one 517 MB file inside Google's network and ran one small read-only BigQuery query, and created no cloud resource. Cost: see below.
 
 ## Goal
 Show Pandas and NumPy work on the project's own data: clean the raw LinkedIn postings CSV in a notebook, then reproduce one
@@ -59,3 +58,8 @@ What the cleaning found:
 ## Not done
 - Cleaned data is not written anywhere; this module only reproduces and checks the curated layer.
 - Remaining 1,615 location strings are not classified; near-duplicates are flagged but their effect on the ghost-job model is not tested.
+
+## Cost
+Checked in Cloud Billing, Reports, grouped by SKU, for 2026-12-19 on 2026-12-20: **$0.00 at the report's precision (under one cent).**
+The one visible trace of this module is 0.48 GiB of inter-region network transfer (the 516,843,769-byte copy of the raw file, which is
+0.48 GiB), billed at $0.00, plus a handful of Cloud Storage operations, also $0.00. Cloud Shell itself is free.
