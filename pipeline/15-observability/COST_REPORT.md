@@ -37,6 +37,6 @@ of all 30 each time. Second: keep the budget alert in place, as the biggest cost
 scheduled queries.
 
 ## What would make this report final
-1. Billing export table present (check `bq ls billing_export`), then run `09_cost_view.sql` with the account placeholder replaced.
-2. Dashboard panel 4 (daily cost by service) connected to `billing_export.v_daily_cost_by_service`.
-3. Replace "judgment" lines with a measured month of figures.
+1. Done 2026-12-20: billing export table present and `billing_export.v_daily_cost_by_service` created (2 rows so far, both $0.00 on 2026-11-01; December not backfilled).
+2. Done 2026-12-20: dashboard panel 4 (daily cost by service) connected to that view.
+3. Waiting: the export backfill reaching December, then Billing for 2026-12-20 onward. Replace "judgment" lines with a measured month of figures.

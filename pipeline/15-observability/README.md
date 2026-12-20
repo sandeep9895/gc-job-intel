@@ -1,6 +1,6 @@
 # Module 9: monitoring, alerting and cost
 
-Status: **in progress (started 2026-12-20).** Only the items marked "measured" below have been run; everything else is marked pending.
+Status: **built and verified 2026-12-20; cost figure pending.** Dashboard and alerts are live and both failure tests passed. The Module 9 cost figure and the monthly cost report wait for Billing to post 2026-12-20 and for the billing export backfill (up to 5 days). Only items marked "measured" have been run.
 
 ## Starting state (checked 2026-12-20)
 - The nightly snapshot (`daily_risk_snapshot`, 05:00 UTC) has one row set for every day from 2026-11-04 to 2026-12-20 (47 days),
@@ -16,8 +16,9 @@ Status: **in progress (started 2026-12-20).** Only the items marked "measured" b
 | Service account `ops-checker` | least privilege: read `jobs_curated`, write `jobs_ops`, run jobs | grants in `01_setup.sh` and `02_grants.sql` |
 | Freshness check, daily 06:00 UTC | scheduled query with an `ASSERT` that today's snapshot exists | first run: SUCCEEDED |
 | Model AUC check, Mondays 06:30 UTC | records AUC of both models, then `ASSERT` that both are at least 0.85 | first run: SUCCEEDED; AUC 0.9426 (boosted trees) and 0.9028 (logistic), 24,677 holdout rows |
-| Billing export (standard usage cost) | Cloud Billing to BigQuery dataset `billing_export`, US multi-region | enabled; Google says backfill can take up to 5 days |
-| Dashboard (Looker Studio) | run status, rows processed, model AUC over time | 3 of 4 panels live; the cost panel waits for the export |
+| Billing export (standard usage cost) | Cloud Billing to BigQuery dataset `billing_export`, US multi-region | enabled; table exists; 8 rows covering 2026-10-01 to 2026-11-01 when checked (whole billing account); December not backfilled yet |
+| Cost view `billing_export.v_daily_cost_by_service` | daily cost per service for this project only, gross, credits and net | created; returns 2 rows so far (BigQuery and Cloud Logging, 2026-11-01, both $0.00) |
+| Dashboard (Looker Studio, "gc-job-intel operations") | run status table, snapshot rows over time, model AUC over time, daily cost by service | 4 of 4 panels live, checked in View mode 2026-12-20; the cost panel shows only the 2026-11-01 point until the backfill reaches December |
 
 The checks fail the scheduled run on purpose (`ASSERT`), so the existing log alert fires. No new alert condition was added, so
 there is no new alerting cost.
@@ -43,14 +44,17 @@ Both throwaway scheduled queries were deleted with `08_cleanup_tests.sh`. Four s
 snapshot, the data-quality gate, and the two real ops checks.
 
 ## Cost
-Pending. Cap for this module is $0.50. Billing for 2026-12-20 had not posted when this was written.
+Pending. Cap for this module is $0.50. Billing for 2026-12-20 had not posted when this was written; fill in from Billing reports once it does. The checks, dashboard and billing export are left running by agreement. See `COST_REPORT.md` (interim).
 
 ## Honest limits
 - The nightly snapshot reads a static table, so "rows processed" is flat; the panel is for spotting a missed day or a drop.
 - AUC history has one measurement per model so far; it only becomes a trend as the Monday check accumulates points or models are retrained.
 - In this test the email took under 10 minutes from failure to inbox. It is a notification, not a page.
 - A new Looker Studio data source typed a count column as a date and had to be corrected by hand; worth checking on any new view.
+- The cost panel is nearly empty today: the billing export has not backfilled past 2026-11-01, so it cannot show the Module 7 and 8 days yet.
+- The export table covers the whole billing account; the view filters to this project.
+- The dashboard runs on the owner's Google credentials.
 
 ## Files
 `01_setup.sh`, `02_grants.sql`, `03_tables_and_views.sql`, `04a_record_auc.sql`, `04b_auc_check.sql`, `05_freshness_check.sql`,
-`06_schedule.sh`, `07_failure_test.sh`, `08_cleanup_tests.sh`.
+`06_schedule.sh`, `07_failure_test.sh`, `08_cleanup_tests.sh`, `09_cost_view.sql`, `COST_REPORT.md`.
