@@ -48,7 +48,7 @@ Observability: ops-checker service account ──► freshness check (daily) and
                jobs_ops views + billing_export cost view ──► Looker Studio "gc-job-intel operations" dashboard
 ```
 
-Components marked "tested" or "deleted" were built, measured and torn down to avoid cost; the others are what is still running.
+The diagram shows what was built across the modules. Billable resources (for example Data Fusion, Vertex endpoint, Composer) were deleted after testing; each module's README says what was left running.
 
 ## Repository layout
 
