@@ -29,15 +29,26 @@ The GenAI test sets are small (20 postings, 5 fictional resumes), so treat those
 ## Architecture
 
 ```
-Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► jobs_curated ──► BigQuery ML ghost-job model
-                                                                  │                     │
-                                     Pub/Sub ──► stream table ──► stream_scored view ◄──┘
-                                                                  │
-                         Nightly scheduled query ──► daily_risk_snapshot
-                         Dataproc Serverless (PySpark) ──► skill co-occurrence
-                         Gemini + NL API remote models ──► skills, fit scores, redaction
-                         Looker Studio dashboard
+Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► jobs_curated ──► BigQuery ML ghost-job models
+                      │                                          │                     │
+                      │ Data Fusion (ELT, tested)                │                     │
+                      │ Pandas notebook (reproduces curated)     │                     │
+                                                                 │                     │
+                    Pub/Sub ──► stream table ──► stream_scored view ◄──────────────────┘
+                    Dataflow (Beam): windowed counts, dead-letter table
+                                                                 │
+         Nightly snapshot: scheduled query, or Composer DAG ──► daily_risk_snapshot ──► Bigtable serving layer
+         Dataproc Serverless (PySpark) ──► skill co-occurrence
+         Gemini + NL API remote models ──► skills, fit scores, redaction; mini RAG with embeddings
+         Vertex custom training + endpoint (tested, then deleted) ──► compared with BigQuery ML
+
+Governance:    per-stage service accounts, policy tags, daily data-quality gate
+Observability: ops-checker service account ──► freshness check (daily) and AUC check (Mondays), both using ASSERT
+               failed run ──► Cloud Monitoring log alert ──► email
+               jobs_ops views + billing_export cost view ──► Looker Studio "gc-job-intel operations" dashboard
 ```
+
+Components marked "tested" or "deleted" were built, measured and torn down to avoid cost; the others are what is still running.
 
 ## Repository layout
 
