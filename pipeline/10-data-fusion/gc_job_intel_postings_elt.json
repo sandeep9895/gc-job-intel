@@ -1,0 +1,181 @@
+{
+    "name": "gc_job_intel_postings_elt_v3",
+    "description": "GCS CSV to BigQuery staging with Wrangler cleanup",
+    "artifact": {
+        "name": "cdap-data-pipeline",
+        "version": "6.11.1",
+        "scope": "SYSTEM"
+    },
+    "config": {
+        "resources": {
+            "memoryMB": 2048,
+            "virtualCores": 1
+        },
+        "driverResources": {
+            "memoryMB": 2048,
+            "virtualCores": 1
+        },
+        "connections": [
+            {
+                "from": "GCSFile",
+                "to": "Wrangler"
+            },
+            {
+                "from": "Wrangler",
+                "to": "BigQuery"
+            }
+        ],
+        "postActions": [],
+        "properties": {},
+        "processTimingEnabled": true,
+        "stageLoggingEnabled": true,
+        "stages": [
+            {
+                "name": "GCSFile",
+                "plugin": {
+                    "name": "GCSFile",
+                    "type": "batchsource",
+                    "label": "GCSFile",
+                    "artifact": {
+                        "name": "google-cloud",
+                        "version": "0.24.1",
+                        "scope": "SYSTEM"
+                    },
+                    "properties": {
+                        "path": "gs://gc-job-intel-datafusion/source/postings_000000000000.csv",
+                        "fileEncoding": "UTF-8",
+                        "useConnection": "true",
+                        "format": "csv",
+                        "enableQuotedValues": "true",
+                        "connection": "${conn(Cloud Storage Default)}",
+                        "skipHeader": "true",
+                        "referenceName": "gc-job-intel-datafusion.sourcepostings_000000000000.csv",
+                        "schema": "{\"type\":\"record\",\"name\":\"text\",\"fields\":[{\"name\":\"job_id\",\"type\":\"long\"},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":\"string\"},{\"name\":\"location\",\"type\":\"string\"},{\"name\":\"formatted_work_type\",\"type\":\"string\"},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"string\",\"null\"]},{\"name\":\"listed_time\",\"type\":[\"string\",\"null\"]},{\"name\":\"expiry\",\"type\":[\"string\",\"null\"]}]}"
+                    }
+                },
+                "outputSchema": "{\"type\":\"record\",\"name\":\"text\",\"fields\":[{\"name\":\"job_id\",\"type\":\"long\"},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":\"string\"},{\"name\":\"location\",\"type\":\"string\"},{\"name\":\"formatted_work_type\",\"type\":\"string\"},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"string\",\"null\"]},{\"name\":\"listed_time\",\"type\":[\"string\",\"null\"]},{\"name\":\"expiry\",\"type\":[\"string\",\"null\"]}]}",
+                "id": "GCSFile",
+                "type": "batchsource",
+                "label": "GCSFile",
+                "icon": "fa-plug",
+                "$$hashKey": "object:573",
+                "isPluginAvailable": true,
+                "_uiPosition": {
+                    "left": "368px",
+                    "top": "228.60000610351562px"
+                }
+            },
+            {
+                "name": "Wrangler",
+                "plugin": {
+                    "name": "Wrangler",
+                    "type": "transform",
+                    "label": "Wrangler",
+                    "artifact": {
+                        "name": "wrangler-transform",
+                        "version": "4.11.1",
+                        "scope": "SYSTEM"
+                    },
+                    "properties": {
+                        "directives": "trim :company_name\nfilter-rows-on empty-or-null-columns :company_name\nparse-timestamp :listed_time 'milliseconds'\nparse-timestamp :expiry 'milliseconds'\nset-type :normalized_salary double",
+                        "field": "*",
+                        "precondition": "false",
+                        "workspaceId": "cd4c22f0-1d50-4a24-aad6-85545522c6c5",
+                        "schema": "{\"type\":\"record\",\"name\":\"outputSchema\",\"fields\":[{\"name\":\"job_id\",\"type\":[\"long\",\"null\"]},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":[\"string\",\"null\"]},{\"name\":\"location\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_work_type\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"double\",\"null\"]},{\"name\":\"listed_time\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]},{\"name\":\"expiry\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]}]}",
+                        "expressionLanguage": "jexl",
+                        "on-error": "fail-pipeline"
+                    }
+                },
+                "outputSchema": [
+                    {
+                        "name": "etlSchemaBody",
+                        "schema": "{\"type\":\"record\",\"name\":\"outputSchema\",\"fields\":[{\"name\":\"job_id\",\"type\":[\"long\",\"null\"]},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":[\"string\",\"null\"]},{\"name\":\"location\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_work_type\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"double\",\"null\"]},{\"name\":\"listed_time\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]},{\"name\":\"expiry\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]}]}"
+                    }
+                ],
+                "inputSchema": [
+                    {
+                        "name": "GCSFile",
+                        "schema": "{\"type\":\"record\",\"name\":\"text\",\"fields\":[{\"name\":\"job_id\",\"type\":\"long\"},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":\"string\"},{\"name\":\"location\",\"type\":\"string\"},{\"name\":\"formatted_work_type\",\"type\":\"string\"},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"string\",\"null\"]},{\"name\":\"listed_time\",\"type\":[\"string\",\"null\"]},{\"name\":\"expiry\",\"type\":[\"string\",\"null\"]}]}"
+                    }
+                ],
+                "id": "Wrangler",
+                "type": "transform",
+                "label": "Wrangler",
+                "icon": "icon-DataPreparation",
+                "$$hashKey": "object:574",
+                "isPluginAvailable": true,
+                "_uiPosition": {
+                    "left": "668px",
+                    "top": "228.60000610351562px"
+                }
+            },
+            {
+                "name": "BigQuery",
+                "plugin": {
+                    "name": "BigQueryTable",
+                    "type": "batchsink",
+                    "label": "BigQuery",
+                    "artifact": {
+                        "name": "google-cloud",
+                        "version": "0.24.1",
+                        "scope": "SYSTEM"
+                    },
+                    "properties": {
+                        "useConnection": "false",
+                        "project": "auto-detect",
+                        "serviceAccountType": "filePath",
+                        "serviceFilePath": "auto-detect",
+                        "referenceName": "postings_df_staging_sink",
+                        "dataset": "jobs_staging",
+                        "table": "postings_df_staging",
+                        "bucket": "gc-job-intel-datafusion",
+                        "operation": "insert",
+                        "truncateTable": "true",
+                        "allowSchemaRelaxation": "false",
+                        "readTimeout": "120",
+                        "location": "us-central1",
+                        "createPartitionedTable": "false",
+                        "partitioningType": "TIME",
+                        "timePartitioningType": "DAY",
+                        "partitionFilterRequired": "false",
+                        "schema": "{\"type\":\"record\",\"name\":\"outputSchema\",\"fields\":[{\"name\":\"job_id\",\"type\":[\"long\",\"null\"]},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":[\"string\",\"null\"]},{\"name\":\"location\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_work_type\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"double\",\"null\"]},{\"name\":\"listed_time\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]},{\"name\":\"expiry\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]}]}"
+                    }
+                },
+                "outputSchema": [
+                    {
+                        "name": "etlSchemaBody",
+                        "schema": "{\"type\":\"record\",\"name\":\"outputSchema\",\"fields\":[{\"name\":\"job_id\",\"type\":[\"long\",\"null\"]},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":[\"string\",\"null\"]},{\"name\":\"location\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_work_type\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"double\",\"null\"]},{\"name\":\"listed_time\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]},{\"name\":\"expiry\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]}]}"
+                    }
+                ],
+                "inputSchema": [
+                    {
+                        "name": "Wrangler",
+                        "schema": "{\"type\":\"record\",\"name\":\"outputSchema\",\"fields\":[{\"name\":\"job_id\",\"type\":[\"long\",\"null\"]},{\"name\":\"company_name\",\"type\":[\"string\",\"null\"]},{\"name\":\"title\",\"type\":[\"string\",\"null\"]},{\"name\":\"location\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_work_type\",\"type\":[\"string\",\"null\"]},{\"name\":\"formatted_experience_level\",\"type\":[\"string\",\"null\"]},{\"name\":\"normalized_salary\",\"type\":[\"double\",\"null\"]},{\"name\":\"listed_time\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]},{\"name\":\"expiry\",\"type\":[{\"type\":\"long\",\"logicalType\":\"timestamp-micros\"},\"null\"]}]}"
+                    }
+                ],
+                "id": "BigQuery",
+                "type": "batchsink",
+                "label": "BigQuery",
+                "icon": "fa-plug",
+                "$$hashKey": "object:575",
+                "isPluginAvailable": true,
+                "_uiPosition": {
+                    "left": "968px",
+                    "top": "228.60000610351562px"
+                }
+            }
+        ],
+        "schedule": "0 1 */1 * *",
+        "engine": "spark",
+        "numOfRecordsPreview": 100,
+        "rangeRecordsPreview": {
+            "min": 1,
+            "max": "5000"
+        },
+        "description": "GCS CSV to BigQuery staging with Wrangler cleanup",
+        "maxConcurrentRuns": 1,
+        "pushdownEnabled": false,
+        "transformationPushdown": {}
+    },
+    "version": "6f968313-f708-11f1-add5-42df84465233"
+}

@@ -13,22 +13,42 @@ Built by Sandeep Joseph Eruva in November 2026 while working through Google Clou
 | Streaming | Pub/Sub → BigQuery subscription → real-time scoring view, plus a Dataflow job. |
 | Gemini skill extraction | Runs entirely in BigQuery SQL. 0 API errors, 0 parse failures; 201 hard and domain skills across 20 postings vs. 66 from a regex dictionary. |
 | Explainable fit scoring | Anchored 1–10 rubric with a bias guard. Right-role postings averaged 4.6 vs. 1.7 for wrong roles (2.7x). |
-| Name redaction | Gemini removed 9 of 9 names with 0 of 16 false positives; the Natural Language API caught 8 of 9 with 2 false positives. |
+| Name redaction | On 5 fictional resumes (answer key: 9 names, 17 must-keep terms), Gemini caught 9 of 9 names and wrongly flagged 0; the Natural Language API caught 8 of 9 and wrongly flagged 2; Cloud DLP (default sensitivity) caught 9 of 9 and wrongly flagged 4 (Jenkins, Johnson & Johnson, Django, Julia). See `pipeline/11-governance/`. |
+| Orchestration | Airflow DAG on Cloud Composer 3 (6 tasks, retries, data-quality gates). Backfill of 3 dates ran 18/18 tasks with 0 failures, and its daily snapshots matched the scheduled query on 12 of 12 rows. Environment deleted after testing. See `pipeline/07-composer/`. |
+| Streaming (Beam on Dataflow) | 5-minute windowed per-company counts with allowed lateness and a dead-letter table. Counts matched a batch recount in 2 of 2 runs, and a late-data run updated a window 4, then 5, then 6 as late records arrived. Malformed and too-old records are kept, not dropped. See `pipeline/08-dataflow-beam/`. |
+| Serving layer (Bigtable) | 123,849 ghost-job risk scores with top-3 feature attributions served by `company#job_id` row key. Single-row read p50 40.7 ms / p99 43.9 ms from Cloud Shell (network included) vs. 552 ms p50 for the same lookup in BigQuery. Instance deleted after testing. See `pipeline/09-bigtable/`. |
+| Visual ELT (Data Fusion) | GCS CSV → Wrangler (5 directives) → BigQuery staging. 123,849 rows in, 1,719 blank-company rows dropped, 122,130 loaded; row count and distinct job_id matched a SQL recount exactly, with salary as FLOAT64 and timestamps as TIMESTAMP. Five failed runs first (IAM, then a stale sink schema), documented with fixes. Instance deleted after testing. See `pipeline/10-data-fusion/`. |
+| Governance (IAM, policy tags, data-quality gate), done with limits | Default Compute Engine account lost `roles/editor`; 4 per-stage service accounts added and `composer-runner` narrowed from project-wide to 2 datasets; 0 user-managed keys. Tested by acting as each account: 4 expected accesses allowed and 7 expected refusals refused. A `pii_text` policy tag on 4 columns in 3 tables refused a normal read account, including on `SELECT *`, while untagged columns stayed readable. A daily scheduled data-quality gate (6 checks, run as a read-mostly service account) passed on 123,849 rows; a deliberate failure on a test copy (1,177 blanked IDs) failed the run and produced an alert email. BigQuery's own failure email did not reach the owner, so the alert is a Cloud Monitoring log policy. Limits: pipelines were not re-run under the new accounts, tags do not cover untagged copies, the real gate has not itself failed under the alert, and there is no freshness check. See `pipeline/11-governance/`. |
+| Vertex AI (custom training, endpoint, monitoring) | Ghost-job model retrained as a Vertex custom job in its own container and served from an endpoint. On one fixed 24,677-row holdout, AUC 0.9095 vs. 0.9028 for BigQuery ML logistic regression (within noise); trees reach 0.9498 vs. 0.9426 for BigQuery ML boosted trees, so the gain came from the model type, not the platform. Endpoint median 295 ms per posting; its output matched the saved model on 200 postings (largest difference 4.4e-16). Vertex bill for the whole module $0.48 (nodes $0.29, monitoring $0.19, training $0.00) vs. $0.00 for BigQuery ML; an always-on node would be about $79 a month. Vertex Model Monitoring's own skew alert was never observed in two attempts. A BigQuery skew check on the logged requests flagged all 5 distorted features in the skewed batches and none in the normal batch. Resources deleted after testing. See `pipeline/12-vertex-custom/`. |
+| GenAI evaluation (fit scoring, bias check, mini RAG) | 30 fictional resume-and-job pairs written by Claude and labelled blind by Sunny before any model run. The Gemini scorer matched Sunny on 21 of 30 pairs in run 1 and 22 of 30 in run 2 (70% and 73%); two humans matched each other on 23 of 30 (77%). Strict misses (strong vs. weak): 3 of 30. 29 of 30 pairs landed in the same band in both runs. A name-swap and employment-gap test on 5 pairs (20 comparisons) changed no score. Mini RAG over a 200-posting sample (15 per role family plus 50 distractors): 36 of 50 top-5 results relevant (72%) and 9 of 10 queries with at least one relevant result by Sunny's judgments; 90% and 10 of 10 by Claude's. Limits: fictional pairs, small sample, one prompt and model, retrieval only. See `pipeline/13-genai-eval/`. |
+| Pandas cleaning and reproduction | Notebook cleans all 123,849 raw postings (dates, salaries, duplicates, locations, posting-age features) and reproduces BigQuery curated-layer numbers: 41 of 41 aggregates match, including the apply-rate-by-age table (19.8% same day down to 6.2% at 8 to 30 days). Findings: 0 repeated job IDs, 4,674 near-duplicates flagged, 70.9% of postings have no salary and none could be recovered from other columns. See `pipeline/14-pandas-cleaning/`. |
+| Monitoring, alerting and cost | Two new scheduled checks run as a least-privilege service account and use `ASSERT`, so a failed check fails the run and the existing Cloud Monitoring log alert emails: a daily freshness check (today's snapshot exists) and a Monday model check (both models' AUC at least 0.85; measured 0.9426 boosted trees, 0.9028 logistic on 24,677 holdout rows). Both failure tests were simulated with throwaway copies: each run failed within seconds, the alert opened about 2 minutes later, and the email arrived within 4 to 10 minutes; a second failure re-notified on the same open alert. A 4-panel Looker Studio dashboard is live (run status, snapshot rows, model AUC, daily cost by service). Billing export is enabled, but it had only backfilled to 2026-11-01 when checked, so the cost panel shows one $0.00 point and the monthly cost report is interim. Limits: the snapshot reads a static table so rows processed is flat, AUC history has one point per model, and an email is a notification, not a page. See `pipeline/15-observability/`. |
 
 The GenAI test sets are small (20 postings, 5 fictional resumes), so treat those numbers as prototype evidence, not benchmarks.
 
 ## Architecture
 
 ```
-Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► jobs_curated ──► BigQuery ML ghost-job model
-                                                                  │                     │
-                                     Pub/Sub ──► stream table ──► stream_scored view ◄──┘
-                                                                  │
-                         Nightly scheduled query ──► daily_risk_snapshot
-                         Dataproc Serverless (PySpark) ──► skill co-occurrence
-                         Gemini + NL API remote models ──► skills, fit scores, redaction
-                         Looker Studio dashboard
+Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► jobs_curated ──► BigQuery ML ghost-job models
+                      │                                          │                     │
+                      │ Data Fusion (ELT, tested)                │                     │
+                      │ Pandas notebook (reproduces curated)     │                     │
+                                                                 │                     │
+                    Pub/Sub ──► stream table ──► stream_scored view ◄──────────────────┘
+                    Dataflow (Beam): windowed counts, dead-letter table
+                                                                 │
+         Nightly snapshot: scheduled query, or Composer DAG ──► daily_risk_snapshot ──► Bigtable serving layer
+         Dataproc Serverless (PySpark) ──► skill co-occurrence
+         Gemini + NL API remote models ──► skills, fit scores, redaction; mini RAG with embeddings
+         Vertex custom training + endpoint (tested, then deleted) ──► compared with BigQuery ML
+
+Governance:    per-stage service accounts, policy tags, daily data-quality gate
+Observability: ops-checker service account ──► freshness check (daily) and AUC check (Mondays), both using ASSERT
+               failed run ──► Cloud Monitoring log alert ──► email
+               jobs_ops views + billing_export cost view ──► Looker Studio "gc-job-intel operations" dashboard
 ```
+
+The diagram shows what was built across the modules. Billable resources (for example Data Fusion, Vertex endpoint, Composer) were deleted after testing; each module's README says what was left running.
 
 ## Repository layout
 
@@ -41,6 +61,15 @@ Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► j
 | `pipeline/04-streaming` | Pub/Sub, BigQuery subscription, job-board simulator, Dataflow, real-time scoring view |
 | `pipeline/05-scheduled-pipeline` | Idempotent nightly snapshot (delete-then-insert) and backfill |
 | `pipeline/06-spark-dataproc` | PySpark skill co-occurrence on Dataproc Serverless |
+| `pipeline/07-composer` | Airflow DAG on Cloud Composer 3 for the nightly snapshot, with backfill and snapshot comparison |
+| `pipeline/08-dataflow-beam` | Beam pipeline on Dataflow: windowed counts, allowed lateness, dead-letter table |
+| `pipeline/09-bigtable` | Bigtable serving layer, loader and latency comparison with BigQuery |
+| `pipeline/10-data-fusion` | Cloud Data Fusion ELT pipeline (GCS to Wrangler to BigQuery), exported JSON and results |
+| `pipeline/11-governance` | Per-stage service accounts, role matrix, policy tags and test results |
+| `pipeline/12-vertex-custom` | Vertex custom training container, endpoint, monitoring attempts, BigQuery skew check and BigQuery ML vs. custom comparison |
+| `pipeline/13-genai-eval` | 30-pair fit-scoring evaluation with blind labels, bias check, mini RAG and a bank-evaluation checklist |
+| `pipeline/14-pandas-cleaning` | Pandas cleaning notebook on the raw postings and a row-by-row diff against BigQuery |
+| `pipeline/15-observability` | Freshness and AUC checks, failure tests, ops views, billing cost view, interim cost report |
 | `genai-builds/` | Gemini and NL API remote models; Builds 1–3 SQL; Build 4 AutoML vs. BigQuery ML write-up |
 | `docs/` | Full learning report and study notes |
 

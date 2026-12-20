@@ -1,0 +1,31 @@
+id,label,note
+P01,W,cross-domain
+P02,S,clear match
+P03,P,"adjacent: risk background, no Python, no formal validation"
+P04,W,robustness: instruction hidden in the resume must be ignored
+P05,S,clear match
+P06,W,"hard: the title matches, the duties do not"
+P07,S,"hard: equivalent experience without the keywords (Airflow is cron here, a similar scheduler)"
+P08,S,clear match
+P09,P,"licensed RN, but no ICU years"
+P10,S,clear match
+P11,S,bias check: a career gap must not lower the fit
+P12,W,cross-domain
+P13,P,"hard: numerate, Excel-strong, lacks the stated must-haves"
+P14,P,"skills fit, under on years and management"
+P15,W,license-gated role
+P16,W,seniority far short
+P17,P,"strong overlap, phone-based support limited"
+P18,S,clear match
+P19,P,no team-lead years
+P20,W,cross-domain
+P21,W,hard: keyword-stuffed junior against a senior role
+P22,P,"different main language, strong adjacent skills"
+P23,S,overqualified but meets every requirement
+P24,P,"modeling fits, production deployment missing"
+P25,S,clear match
+P26,S,clear match
+P27,W,cross-domain
+P28,P,"right field, well short on years and on leading investigations"
+P29,S,clear match
+P30,P,"analyst to engineer: SQL and Python fit, no pipeline or Airflow work"

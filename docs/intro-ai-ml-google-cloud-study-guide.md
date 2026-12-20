@@ -258,8 +258,8 @@ Completed Nov 8, 2026. A test set `build3_resumes` of 5 fictional resumes with a
 
 | Tool | Names caught | Must-keep terms wrongly flagged | Redacts emails, phones, URLs |
 | --- | --- | --- | --- |
-| Gemini (instructed) | 9 of 9 | 0 of 16 | Yes, as \[EMAIL\], \[PHONE\], \[URL\] |
-| NL API (PERSON + PROPER) | 8 of 9 (missed Linda Park) | 2 of 16 | No; it only finds entities, and in resume 1 it merged the email into the name |
+| Gemini (instructed) | 9 of 9 | 0 of 17 | Yes, as \[EMAIL\], \[PHONE\], \[URL\] |
+| NL API (PERSON + PROPER) | 8 of 9 (missed Linda Park) | 2 of 17 | No; it only finds entities, and in resume 1 it merged the email into the name |
 
 Verdict: Gemini with explicit rules is the stronger prototype for Skills Focus Mode redaction. Caveats: 5 fictional resumes is a small test, and the match is lenient. Before production, re-test on a larger set, and consider Sensitive Data Protection for emails, phones and IDs.
 
