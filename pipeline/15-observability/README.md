@@ -1,9 +1,46 @@
 # Module 9: monitoring, alerting and cost
 
-Status: **in progress (started 2026-12-20).** Nothing below is measured yet.
+Status: **in progress (started 2026-12-20).** Only the items marked "measured" below have been run; everything else is marked pending.
 
 ## Starting state (checked 2026-12-20)
-- The daily snapshot is running: 8 snapshots from 2026-12-13 to 2026-12-20, 101 postings scored in each (the table it reads
-  is small and static, so "rows processed" is flat).
-- Two scheduled queries exist and their last runs succeeded: `daily_risk_snapshot` and the data-quality gate.
+- The nightly snapshot (`daily_risk_snapshot`, 05:00 UTC) has one row set for every day from 2026-11-04 to 2026-12-20 (47 days),
+  101 postings scored per day in the days checked. The table it reads is small and static, so "rows processed" is flat by design.
+  (An early note in this module said 8 snapshots; that came from a query limited to 8 rows and was wrong.)
+- Two scheduled queries existed and their last runs succeeded: `daily_risk_snapshot` and the data-quality gate.
 - A Cloud Monitoring log alert (scheduled-query failures to email) exists from Module 5.
+
+## What was built (measured 2026-12-20)
+| Piece | What it is | Evidence |
+|---|---|---|
+| Ops dataset `jobs_ops` (us-central1) | one history table and three views | `01_setup.sh` ran clean |
+| Service account `ops-checker` | least privilege: read `jobs_curated`, write `jobs_ops`, run jobs | grants in `01_setup.sh` and `02_grants.sql` |
+| Freshness check, daily 06:00 UTC | scheduled query with an `ASSERT` that today's snapshot exists | first run: SUCCEEDED |
+| Model AUC check, Mondays 06:30 UTC | records AUC of both models, then `ASSERT` that both are at least 0.85 | first run: SUCCEEDED; AUC 0.9426 (boosted trees) and 0.9028 (logistic), 24,677 holdout rows |
+| Billing export (standard usage cost) | Cloud Billing to BigQuery dataset `billing_export`, US multi-region | enabled; Google says backfill can take up to 5 days |
+| Dashboard (Looker Studio) | run status, rows processed, model AUC over time | 3 of 4 panels live; the cost panel waits for the export |
+
+The checks fail the scheduled run on purpose (`ASSERT`), so the existing log alert fires. No new alert condition was added, so
+there is no new alerting cost.
+
+## Failure test 1: missing nightly snapshot (measured 2026-12-20)
+A throwaway copy of the freshness check asked for tomorrow's snapshot, which cannot exist. Created 08:21 local time.
+- The run failed within seconds: outcome `failed: invalidQuery` (how BigQuery reports a failed `ASSERT`), 13:21:47 UTC.
+- An ERROR log appeared at 13:22:48 UTC.
+- The Monitoring alert opened at 08:23:56 local time (about two minutes after the failure), and the email was in the inbox by 08:31 (not there at 08:25, so it took between 4 and 10 minutes).
+- The email names the throwaway's scheduled query as the source.
+
+## Failure test 2: AUC below threshold
+Pending. Planned for about an hour after test 1, so the hourly notification limit does not merge the two alerts.
+
+## Cost
+Pending. Cap for this module is $0.50. Billing for 2026-12-20 had not posted when this was written.
+
+## Honest limits
+- The nightly snapshot reads a static table, so "rows processed" is flat; the panel is for spotting a missed day or a drop.
+- AUC history has one measurement per model so far; it only becomes a trend as the Monday check accumulates points or models are retrained.
+- In this test the email took under 10 minutes from failure to inbox. It is a notification, not a page.
+- A new Looker Studio data source typed a count column as a date and had to be corrected by hand; worth checking on any new view.
+
+## Files
+`01_setup.sh`, `02_grants.sql`, `03_tables_and_views.sql`, `04a_record_auc.sql`, `04b_auc_check.sql`, `05_freshness_check.sql`,
+`06_schedule.sh`, `07_failure_test.sh`, `08_cleanup_tests.sh`.
