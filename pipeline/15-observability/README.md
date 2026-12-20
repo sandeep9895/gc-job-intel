@@ -29,8 +29,18 @@ A throwaway copy of the freshness check asked for tomorrow's snapshot, which can
 - The Monitoring alert opened at 08:23:56 local time (about two minutes after the failure), and the email was in the inbox by 08:31 (not there at 08:25, so it took between 4 and 10 minutes).
 - The email names the throwaway's scheduled query as the source.
 
-## Failure test 2: AUC below threshold
-Pending. Planned for about an hour after test 1, so the hourly notification limit does not merge the two alerts.
+## Failure test 2: AUC below threshold (measured 2026-12-20)
+A throwaway copy of the AUC check with the threshold raised to 0.99, so both models (0.90 and 0.94) count as below it. It did not
+write to the history table. Created 09:27 local time, about an hour after test 1.
+- The run failed: outcome `failed: invalidQuery`, 14:27:19 UTC. An ERROR log followed at 14:28:20 UTC.
+- The Alerting page still showed one alert, the one from test 1, because the policy has a single alert condition and that alert
+  was still open. A second email arrived by 09:32 for the new failure (it names the AUC throwaway's scheduled query), attached to
+  the same open alert.
+- So a failing check re-notifies, but the dashboard of alerts shows one open alert, not one per failure.
+
+## Clean-up (measured 2026-12-20)
+Both throwaway scheduled queries were deleted with `08_cleanup_tests.sh`. Four scheduled queries remain, all SUCCEEDED: the nightly
+snapshot, the data-quality gate, and the two real ops checks.
 
 ## Cost
 Pending. Cap for this module is $0.50. Billing for 2026-12-20 had not posted when this was written.
