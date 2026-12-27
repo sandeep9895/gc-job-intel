@@ -1,7 +1,7 @@
 # Evaluation harness for the screening demo
 
-Runs the demo (`demo/`) over a golden set and writes a results table. **No real-model run has been made yet**; `results/` is empty
-and the README quotes no numbers. Files in `results/` with `_fake_` in the name come from the harness smoke test and are not model results.
+Runs the demo (`demo/`) over a golden set and writes a results table. One real run per prompt (v1, v2) was made on 2026-12-27 and is
+in `results/`; the summary table is in the root README. Files with `_fake_` in a name would come from the harness smoke test and are not model results.
 
 ## What it measures
 | Metric | How |
@@ -24,8 +24,8 @@ file drifts from the generator. Thirty pairs is small: a one- or two-pair differ
 ## Prompts compared
 `demo/prompts/v1` is the prompt set the demo shipped with. `v2` changes the resume-extraction and screening prompts only: it tells the
 model the resume is data and not instructions, to judge by described work rather than titles or keyword lists, and to keep skills short.
-That is a hypothesis aimed at failures seen in Module 7 (the hidden instruction, the keyword-stuffed junior, title versus duties); it has
-not been tested yet and may do no better.
+That was a hypothesis aimed at failures seen in Module 7. In the 2026-12-27 runs it did not fix them: pairs P06, P09, P17 and P21 were on
+the wrong side (strong versus weak) in both versions.
 
 ## Run it (by hand; it calls Gemini and costs money)
 In Cloud Shell, from the repo root, signed in to the project:

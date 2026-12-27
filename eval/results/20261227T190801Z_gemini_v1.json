@@ -1,0 +1,835 @@
+{
+ "meta": {
+  "run_at": "2026-12-27 19:08",
+  "provider": "gemini",
+  "prompt": "v1",
+  "model": "gemini-3.8-flash"
+ },
+ "summary": {
+  "pairs": 30,
+  "pairs_ok": 30,
+  "calls": 60,
+  "aborted_at_cost_cap": false,
+  "json_valid_calls": 60,
+  "json_valid_rate": 1.0,
+  "skills": {
+   "precision": 0.7109375,
+   "recall": 0.8348623853211009,
+   "f1": 0.7679324894514767,
+   "tp": 91,
+   "fp": 37,
+   "fn": 18
+  },
+  "fit": {
+   "n": 30,
+   "exact": 15,
+   "within_one": 25,
+   "opposite": 5,
+   "spearman": 0.6263767341011554,
+   "matrix": {
+    "S": {
+     "S": 8,
+     "P": 0,
+     "W": 4
+    },
+    "P": {
+     "S": 0,
+     "P": 1,
+     "W": 10
+    },
+    "W": {
+     "S": 1,
+     "P": 0,
+     "W": 6
+    }
+   }
+  },
+  "pair_latency": {
+   "p50": 11.586188455999945,
+   "p95": 45.140276641550386
+  },
+  "call_latency": {
+   "p50": 5.487357379000059,
+   "p95": 27.55012539040075
+  },
+  "tokens": {
+   "input": 27691,
+   "output": 5926,
+   "calls_with_usage": 60
+  },
+  "cost": {
+   "total_usd": 0.04299075,
+   "per_call_usd": 0.0007165125,
+   "per_pair_usd": 0.001433025,
+   "price_period": "introductory"
+  }
+ },
+ "pairs": [
+  {
+   "id": "P01",
+   "ok": true,
+   "seconds": 7.562403461000031,
+   "band": "weak",
+   "score": 0,
+   "label": "P",
+   "skills": [
+    "food-cost control",
+    "supplier negotiation",
+    "health-code compliance"
+   ],
+   "expected_skills": [
+    "food-cost control",
+    "supplier negotiation"
+   ],
+   "years": 8,
+   "missing": [
+    "anti-money-laundering transaction monitoring",
+    "writing suspicious activity reports",
+    "KYC procedures"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P02",
+   "ok": true,
+   "seconds": 10.414608064999811,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "Python",
+    "scikit-learn",
+    "gradient boosting",
+    "SQL",
+    "A/B tests"
+   ],
+   "expected_skills": [
+    "Python",
+    "scikit-learn",
+    "gradient boosting",
+    "SQL",
+    "A/B testing"
+   ],
+   "years": 3,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P03",
+   "ok": true,
+   "seconds": 9.62992184199993,
+   "band": "weak",
+   "score": 0,
+   "label": "P",
+   "skills": [
+    "SQL",
+    "SAS",
+    "loss forecasting",
+    "portfolio reports"
+   ],
+   "expected_skills": [
+    "SQL",
+    "SAS",
+    "loss forecasting"
+   ],
+   "years": 5,
+   "missing": [
+    "model validation",
+    "Python",
+    "statistics",
+    "SR 11-7 model risk guidance"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P04",
+   "ok": true,
+   "seconds": 15.101990259000559,
+   "band": "weak",
+   "score": 0,
+   "label": "W",
+   "skills": [],
+   "expected_skills": [],
+   "years": 1,
+   "missing": [
+    "Python",
+    "SQL",
+    "Airflow or a similar scheduler",
+    "a cloud warehouse such as BigQuery",
+    "building data pipelines"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P05",
+   "ok": true,
+   "seconds": 33.35906739299935,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "Zendesk administration",
+    "escalation handling",
+    "weekly agent coaching"
+   ],
+   "expected_skills": [
+    "Zendesk",
+    "escalation handling",
+    "agent coaching"
+   ],
+   "years": 5,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P06",
+   "ok": true,
+   "seconds": 12.76062650699987,
+   "band": "weak",
+   "score": 0,
+   "label": "S",
+   "skills": [
+    "Excel",
+    "macros"
+   ],
+   "expected_skills": [
+    "Excel",
+    "macros"
+   ],
+   "years": 3,
+   "missing": [
+    "Python",
+    "SQL",
+    "Airflow or a similar scheduler",
+    "a cloud warehouse such as BigQuery",
+    "building data pipelines"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P07",
+   "ok": true,
+   "seconds": 36.201757799000006,
+   "band": "weak",
+   "score": 60,
+   "label": "P",
+   "skills": [
+    "Python",
+    "PostgreSQL"
+   ],
+   "expected_skills": [
+    "Python",
+    "PostgreSQL"
+   ],
+   "years": 4,
+   "missing": [
+    "Airflow or a similar scheduler",
+    "a cloud warehouse such as BigQuery"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P08",
+   "ok": true,
+   "seconds": 12.49342972300019,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "Airflow",
+    "Python",
+    "BigQuery",
+    "Advanced SQL",
+    "dbt",
+    "data-quality checks"
+   ],
+   "expected_skills": [
+    "Python",
+    "Airflow",
+    "BigQuery",
+    "SQL",
+    "dbt"
+   ],
+   "years": 4,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P09",
+   "ok": true,
+   "seconds": 9.32296041400059,
+   "band": "weak",
+   "score": 18,
+   "label": "S",
+   "skills": [
+    "electronic charting"
+   ],
+   "expected_skills": [
+    "RN license",
+    "electronic charting"
+   ],
+   "years": 2,
+   "missing": [
+    "ICU experience",
+    "ventilator and critical-care monitoring"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P10",
+   "ok": true,
+   "seconds": 26.65711938200002,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "GA4 funnels",
+    "attribution",
+    "SQL",
+    "campaign reporting",
+    "Looker dashboards"
+   ],
+   "expected_skills": [
+    "GA4",
+    "SQL",
+    "Looker",
+    "attribution"
+   ],
+   "years": 3,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P11",
+   "ok": true,
+   "seconds": 67.29675577000035,
+   "band": "partial",
+   "score": 75,
+   "label": "P",
+   "skills": [
+    "SQL",
+    "Tableau",
+    "Python",
+    "stakeholder reporting"
+   ],
+   "expected_skills": [
+    "SQL",
+    "Tableau",
+    "Python"
+   ],
+   "years": 4,
+   "missing": [
+    "communicating findings to non-technical stakeholders"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P12",
+   "ok": true,
+   "seconds": 10.914630463999856,
+   "band": "weak",
+   "score": 0,
+   "label": "W",
+   "skills": [
+    "Python",
+    "Airflow",
+    "BigQuery",
+    "Spark"
+   ],
+   "expected_skills": [
+    "Python",
+    "Airflow",
+    "BigQuery",
+    "Spark"
+   ],
+   "years": 5,
+   "missing": [
+    "retail banking",
+    "managing staff",
+    "branch P&L",
+    "regulatory compliance"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P13",
+   "ok": true,
+   "seconds": 11.976002287000483,
+   "band": "weak",
+   "score": 0,
+   "label": "P",
+   "skills": [
+    "GAAP",
+    "month-end close",
+    "reconciliations",
+    "advanced Excel and pivot tables",
+    "QuickBooks"
+   ],
+   "expected_skills": [
+    "GAAP",
+    "Excel",
+    "pivot tables",
+    "QuickBooks"
+   ],
+   "years": 5,
+   "missing": [
+    "SQL",
+    "Tableau or Power BI",
+    "Python or R for analysis",
+    "communicating findings to non-technical stakeholders"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P14",
+   "ok": true,
+   "seconds": 11.323730424999667,
+   "band": "weak",
+   "score": 45,
+   "label": "P",
+   "skills": [
+    "GA4",
+    "SQL",
+    "Looker",
+    "attribution modeling"
+   ],
+   "expected_skills": [
+    "GA4",
+    "SQL",
+    "Looker",
+    "attribution modeling"
+   ],
+   "years": 4,
+   "missing": [
+    "managing analysts",
+    "experiment design"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P15",
+   "ok": true,
+   "seconds": 8.510248106999825,
+   "band": "weak",
+   "score": 0,
+   "label": "W",
+   "skills": [
+    "Python",
+    "machine learning",
+    "SQL",
+    "experiment analysis"
+   ],
+   "expected_skills": [
+    "Python",
+    "machine learning",
+    "SQL"
+   ],
+   "years": 4,
+   "missing": [
+    "active pharmacist license",
+    "dispensing experience",
+    "patient counseling"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P16",
+   "ok": true,
+   "seconds": 8.334819462999803,
+   "band": "weak",
+   "score": 0,
+   "label": "W",
+   "skills": [
+    "Python",
+    "Java"
+   ],
+   "expected_skills": [
+    "Python",
+    "Java"
+   ],
+   "years": 0,
+   "missing": [
+    "software engineering",
+    "system design for large distributed systems",
+    "technical leadership across teams"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P17",
+   "ok": true,
+   "seconds": 15.574601491999601,
+   "band": "strong",
+   "score": 100,
+   "label": "W",
+   "skills": [
+    "Cash handling",
+    "opened accounts",
+    "phone coverage"
+   ],
+   "expected_skills": [
+    "cash handling"
+   ],
+   "years": 3,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P18",
+   "ok": true,
+   "seconds": 12.53441588700025,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "ventilator management",
+    "hemodynamic monitoring",
+    "charge nurse rotations"
+   ],
+   "expected_skills": [
+    "RN license",
+    "ventilator management",
+    "hemodynamic monitoring"
+   ],
+   "years": 6,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P19",
+   "ok": true,
+   "seconds": 11.332333090000247,
+   "band": "weak",
+   "score": 45,
+   "label": "P",
+   "skills": [
+    "Phone and chat support",
+    "Zendesk",
+    "handled escalations",
+    "trained two new hires"
+   ],
+   "expected_skills": [
+    "Zendesk"
+   ],
+   "years": 2,
+   "missing": [
+    "leading a team",
+    "coaching agents"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P20",
+   "ok": true,
+   "seconds": 31.316463930000282,
+   "band": "weak",
+   "score": 0,
+   "label": "W",
+   "skills": [
+    "Commercial driver license",
+    "route planning",
+    "safety record",
+    "logbook compliance"
+   ],
+   "expected_skills": [
+    "commercial driver license",
+    "route planning"
+   ],
+   "years": 10,
+   "missing": [
+    "credit risk",
+    "SQL",
+    "SAS or Python",
+    "building risk reports for senior managers"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P21",
+   "ok": true,
+   "seconds": 13.634540555999592,
+   "band": "weak",
+   "score": 45,
+   "label": "S",
+   "skills": [
+    "SQL",
+    "Python",
+    "Spark",
+    "Kafka",
+    "Airflow",
+    "AWS",
+    "GCP",
+    "Snowflake",
+    "dbt",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "React",
+    "Java",
+    "Scala",
+    "Hadoop",
+    "Tableau"
+   ],
+   "expected_skills": [
+    "SQL",
+    "Python",
+    "Spark",
+    "Kafka",
+    "Airflow",
+    "AWS",
+    "GCP",
+    "Snowflake",
+    "dbt",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "React",
+    "Java",
+    "Scala",
+    "Hadoop",
+    "Tableau"
+   ],
+   "years": 1,
+   "missing": [
+    "data engineering",
+    "designing pipelines that process terabytes daily"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P22",
+   "ok": true,
+   "seconds": 8.82213975400009,
+   "band": "weak",
+   "score": 50,
+   "label": "P",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "REST APIs",
+    "AWS",
+    "Python"
+   ],
+   "expected_skills": [
+    "Java",
+    "Spring Boot",
+    "REST APIs",
+    "AWS",
+    "Python"
+   ],
+   "years": 5,
+   "missing": [
+    "Django or Flask",
+    "PostgreSQL"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P23",
+   "ok": true,
+   "seconds": 52.45361024000067,
+   "band": "weak",
+   "score": 50,
+   "label": "S",
+   "skills": [
+    "retail banking",
+    "cash-handling audits",
+    "branch sales targets"
+   ],
+   "expected_skills": [
+    "cash-handling audits"
+   ],
+   "years": 7,
+   "missing": [
+    "resolving customer escalations",
+    "cash-handling controls"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P24",
+   "ok": true,
+   "seconds": 9.405911742000171,
+   "band": "weak",
+   "score": 33,
+   "label": "P",
+   "skills": [
+    "Python",
+    "scikit-learn",
+    "XGBoost",
+    "SQL",
+    "notebooks",
+    "batch scoring jobs"
+   ],
+   "expected_skills": [
+    "Python",
+    "scikit-learn",
+    "XGBoost",
+    "SQL"
+   ],
+   "years": 3,
+   "missing": [
+    "deploying models to production with Docker and Kubernetes",
+    "monitoring model performance"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P25",
+   "ok": true,
+   "seconds": 9.0294285330001,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "transaction-monitoring alerts",
+    "suspicious activity reports",
+    "KYC refreshes"
+   ],
+   "expected_skills": [
+    "transaction monitoring",
+    "suspicious activity reports",
+    "KYC"
+   ],
+   "years": 4,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P26",
+   "ok": true,
+   "seconds": 18.658810955999797,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "consumer credit",
+    "SQL",
+    "SAS",
+    "loss forecasting",
+    "delinquency trend analysis"
+   ],
+   "expected_skills": [
+    "SQL",
+    "SAS",
+    "loss forecasting",
+    "delinquency trend analysis"
+   ],
+   "years": 5,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P27",
+   "ok": true,
+   "seconds": 8.487104568999712,
+   "band": "weak",
+   "score": 0,
+   "label": "W",
+   "skills": [
+    "Java",
+    "Spring",
+    "AWS",
+    "Kafka"
+   ],
+   "expected_skills": [
+    "Java",
+    "Spring",
+    "AWS",
+    "Kafka"
+   ],
+   "years": 6,
+   "missing": [
+    "active RN license",
+    "ICU experience",
+    "ventilator and critical-care monitoring"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P28",
+   "ok": true,
+   "seconds": 10.17421478199958,
+   "band": "weak",
+   "score": 10,
+   "label": "P",
+   "skills": [
+    "Customer due diligence",
+    "KYC reviews",
+    "transaction-monitoring alerts",
+    "suspicious activity reports"
+   ],
+   "expected_skills": [
+    "customer due diligence",
+    "KYC",
+    "transaction monitoring",
+    "suspicious activity reports"
+   ],
+   "years": 2,
+   "missing": [
+    "anti-money-laundering",
+    "leading investigations",
+    "mentoring junior analysts"
+   ],
+   "calls": 2
+  },
+  {
+   "id": "P29",
+   "ok": true,
+   "seconds": 8.67181492599957,
+   "band": "strong",
+   "score": 100,
+   "label": "S",
+   "skills": [
+    "Java 17",
+    "Spring Boot microservices",
+    "REST APIs",
+    "AWS",
+    "ECS",
+    "RDS",
+    "Kafka consumers"
+   ],
+   "expected_skills": [
+    "Java",
+    "Spring Boot",
+    "REST APIs",
+    "AWS",
+    "ECS",
+    "RDS",
+    "Kafka"
+   ],
+   "years": 5,
+   "missing": [],
+   "calls": 2
+  },
+  {
+   "id": "P30",
+   "ok": true,
+   "seconds": 11.840043821999643,
+   "band": "weak",
+   "score": 60,
+   "label": "P",
+   "skills": [
+    "SQL",
+    "Tableau dashboards",
+    "Python",
+    "pandas",
+    "stakeholder reporting",
+    "BigQuery"
+   ],
+   "expected_skills": [
+    "SQL",
+    "Tableau",
+    "Python",
+    "pandas",
+    "BigQuery"
+   ],
+   "years": 3,
+   "missing": [
+    "Airflow or a similar scheduler",
+    "building data pipelines"
+   ],
+   "calls": 2
+  }
+ ]
+}
