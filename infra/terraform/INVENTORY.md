@@ -61,8 +61,12 @@ not captured. A second listing is needed before `iam.tf` is written.
 So `bigtable.tf` and `vertex.tf` would describe resources that do not exist today. If written, they stay behind flags that default
 to off.
 
-## Still to confirm before writing the Terraform
-1. Full project IAM bindings for custom accounts (see above).
-2. Dataset location and settings (default table expiration, labels, access entries) for each of the six datasets.
-3. `gc-job-intel-lake` settings: storage class, uniform bucket-level access, versioning, lifecycle rules.
-4. Topic `new-postings` settings (message retention).
+## Settings confirmed (2026-12-27)
+- Datasets `jobs_raw`, `jobs_curated`, `jobs_ops`, `jobs_quality`, `jobs_staging`: location `us-central1`. `billing_export`: location `US`.
+  No default table expiration and no labels on any of them.
+- Bucket `gc-job-intel-lake`: `US-CENTRAL1`, STANDARD, uniform bucket-level access on, default 7-day soft delete, versioning not
+  shown (treated as off), no lifecycle rules shown.
+- Topic `new-postings`: name only; no message retention or other settings set.
+
+## Still to confirm before writing `iam.tf`
+Full project IAM bindings for custom accounts. The first listing stopped at 60 lines and the second crashed; a third is needed.
