@@ -1,0 +1,7 @@
+# Dependencies for the CI workflow (lint and mocked tests only; no cloud credentials are used).
+ruff==0.16.9
+pytest==9.1.1
+apache-beam==2.79.0
+pydantic
+google-genai
+pg8000

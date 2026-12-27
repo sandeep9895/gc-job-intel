@@ -1,0 +1,67 @@
+name: ci
+
+# Lint, unit tests and Terraform format/validate. Nothing here uses cloud credentials, calls Gemini,
+# or applies anything. The two live-evaluation workflows (agent-eval, help-desk-eval) are separate.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements-ci.txt
+
+      - name: Lint
+        run: ruff check .
+
+      # Beam's local test runner downloads a small helper binary on first use. The tests block all
+      # non-local network access, so fetch it here first, outside pytest.
+      - name: Warm up Beam test runner
+        run: |
+          python - <<'PY'
+          import apache_beam as beam
+          with beam.Pipeline() as p:
+              p | beam.Create([1]) | beam.Map(lambda x: x)
+          PY
+
+      - name: Unit tests
+        run: pytest -q
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      - name: Init (no backend, no credentials)
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate
