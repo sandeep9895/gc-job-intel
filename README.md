@@ -2,9 +2,14 @@
 
 [![ci](https://github.com/sandeep9895/gc-job-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/sandeep9895/gc-job-intel/actions/workflows/ci.yml)
 
-A job-market intelligence platform on Google Cloud, built on 123,849 real LinkedIn job postings. It finds **ghost jobs** (postings that stay open long after hiring has stopped), extracts skills with Gemini, and prototypes explainable, bias-aware candidate screening for [Get Connected AI](https://getconnectedai.com).
+**What it is:** a job-market intelligence project on Google Cloud, built on 123,849 real LinkedIn job postings.  
+**What it finds:** *ghost jobs*, postings that stay open long after hiring has stopped, scored by a model with a ROC AUC of 0.90.  
+**What it adds:** Gemini pulls the skills out of each posting, and a prototype screens resumes with explainable scores and a bias check for [Get Connected AI](https://getconnectedai.com).  
+**How it is built:** BigQuery, Pub/Sub, Dataflow and Airflow pipelines, with IAM governance, monitoring, Terraform, CI, and an evaluation harness for the LLM steps.
 
-Built by Sandeep Joseph Eruva in November 2026 while working through Google Cloud's data engineering and AI/ML coursework, learning by building one real project instead of isolated labs.
+## Architecture
+
+![Architecture of gc-job-intel: source, ingest and store, process, models and AI, serve and use, plus governance and delivery lanes](docs/architecture.svg)
 
 ## Highlights
 
@@ -28,7 +33,11 @@ Built by Sandeep Joseph Eruva in November 2026 while working through Google Clou
 
 The GenAI test sets are small (20 postings, 5 fictional resumes), so treat those numbers as prototype evidence, not benchmarks.
 
-## Architecture
+## Architecture, text version
+
+<details>
+<summary><b>Show the text version of the architecture</b> (the same pipeline in more detail)</summary>
+
 
 ```
 Kaggle CSVs ──► Cloud Storage lake ──► BigQuery jobs_raw ──► jobs_curated ──► BigQuery ML ghost-job models
@@ -53,6 +62,8 @@ Delivery:      infra/terraform (existing resources, reviewed by plan only, never
 ```
 
 The diagram shows what was built across the modules. Billable resources (for example Data Fusion, Vertex endpoint, Composer) were deleted after testing; each module's README says what was left running.
+
+</details>
 
 ## Repository layout
 
