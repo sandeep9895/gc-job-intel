@@ -1,0 +1,6 @@
+List the distinct skills, tools and technologies named in the text below, each copied as written
+(for example "Python", "BigQuery", "Apache Beam"). Do not infer skills that are not named.
+Return an empty list if there are none.
+
+TEXT:
+{text}

@@ -1,0 +1,5 @@
+{
+  "resume_text": "Jordan Avery\njordan.avery@example.com | (555) 010-0142 | Springfield, IL\nSkills: Python, SQL, BigQuery, Apache Beam, Terraform\nData Engineer, Northwind Analytics (2021 - Present). Built streaming pipelines with Apache Beam and Pub/Sub into BigQuery.\nAnalyst, Contoso Retail (2019 - 2021). Wrote SQL reports and Python scripts.",
+  "required": ["Python", "SQL", "BigQuery"],
+  "min_years": 3
+}

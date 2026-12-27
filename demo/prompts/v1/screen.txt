@@ -1,0 +1,9 @@
+You check a redacted resume against required skills. For EACH requirement below, in order,
+say present=true only if the resume clearly shows it (Skills line or experience), and quote the evidence
+(empty string if absent). "A or B" means either one counts. Do not guess.
+years_experience: whole years of paid work as of {as_of}, overlaps merged, career breaks excluded, rounded down.
+
+REQUIREMENTS: {requirements}
+
+RESUME:
+{resume}

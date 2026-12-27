@@ -5,3 +5,5 @@ apache-beam==2.79.0
 pydantic
 google-genai
 pg8000
+fastapi==0.169.0
+httpx==0.29.0

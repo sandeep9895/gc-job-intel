@@ -1,0 +1,8 @@
+# Builds the demo image from the repo root. Used by demo/deploy.sh.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "demo/Dockerfile", "-t", "${_IMAGE}", "."]
+images:
+  - ${_IMAGE}
+substitutions:
+  _IMAGE: ""
