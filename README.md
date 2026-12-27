@@ -7,6 +7,8 @@
 **What it adds:** Gemini pulls the skills out of each posting, and a prototype screens resumes with explainable scores and a bias check for [Get Connected AI](https://getconnectedai.com).  
 **How it is built:** BigQuery, Pub/Sub, Dataflow and Airflow pipelines, with IAM governance, monitoring, Terraform, CI, and an evaluation harness for the LLM steps.
 
+## Architecture
+
 ![Architecture of gc-job-intel: source, ingest and store, process, models and AI, serve and use, plus governance and delivery lanes](docs/architecture.svg)
 
 ## Highlights
