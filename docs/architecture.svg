@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" font-family="Arial, Helvetica, sans-serif">
+<title>gc-job-intel architecture</title>
+<rect width="1180" height="700" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5f6368"/></marker></defs>
+<text x="40" y="34" font-size="20" font-weight="bold" fill="#202124">gc-job-intel: job-market intelligence on Google Cloud</text>
+<text x="40" y="56" font-size="13" fill="#5f6368">123,849 LinkedIn postings in, ghost-job scores, skills and explainable screening out</text>
+<rect x="40" y="76" width="210" height="372" rx="10" fill="#5f6368" fill-opacity="0.07" stroke="#5f6368" stroke-opacity="0.5"/>
+<text x="52" y="98" font-size="14" font-weight="bold" fill="#5f6368">1  Source</text>
+<rect x="250" y="76" width="210" height="372" rx="10" fill="#1a73e8" fill-opacity="0.07" stroke="#1a73e8" stroke-opacity="0.5"/>
+<text x="262" y="98" font-size="14" font-weight="bold" fill="#1a73e8">2  Ingest and store</text>
+<rect x="470" y="76" width="210" height="372" rx="10" fill="#188038" fill-opacity="0.07" stroke="#188038" stroke-opacity="0.5"/>
+<text x="482" y="98" font-size="14" font-weight="bold" fill="#188038">3  Process</text>
+<rect x="700" y="76" width="210" height="372" rx="10" fill="#e37400" fill-opacity="0.07" stroke="#e37400" stroke-opacity="0.5"/>
+<text x="712" y="98" font-size="14" font-weight="bold" fill="#e37400">4  Models and AI</text>
+<rect x="930" y="76" width="210" height="372" rx="10" fill="#a142f4" fill-opacity="0.07" stroke="#a142f4" stroke-opacity="0.5"/>
+<text x="942" y="98" font-size="14" font-weight="bold" fill="#a142f4">5  Serve and use</text>
+<rect x="52" y="112" width="186" height="62" rx="7" fill="#fff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="62" y="134" font-size="13" font-weight="bold" fill="#202124">Kaggle dataset</text>
+<text x="62" y="151" font-size="11" fill="#5f6368">LinkedIn Job Postings</text>
+<text x="62" y="165" font-size="11" fill="#5f6368">2023-2024, 123,849 rows</text>
+<rect x="52" y="196" width="186" height="62" rx="7" fill="#fff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="62" y="218" font-size="13" font-weight="bold" fill="#202124">Job-board simulator</text>
+<text x="62" y="235" font-size="11" fill="#5f6368">Test postings stream</text>
+<text x="62" y="249" font-size="11" fill="#5f6368">for the real-time path</text>
+<rect x="262" y="112" width="186" height="52" rx="7" fill="#fff" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="272" y="134" font-size="13" font-weight="bold" fill="#202124">Cloud Storage lake</text>
+<text x="272" y="151" font-size="11" fill="#5f6368">Raw CSV, one bucket</text>
+<rect x="262" y="176" width="186" height="62" rx="7" fill="#fff" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="272" y="198" font-size="13" font-weight="bold" fill="#202124">Pub/Sub</text>
+<text x="272" y="215" font-size="11" fill="#5f6368">Topic for new postings,</text>
+<text x="272" y="229" font-size="11" fill="#5f6368">BigQuery subscription</text>
+<rect x="262" y="252" width="186" height="52" rx="7" fill="#fff" stroke="#1a73e8" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="272" y="274" font-size="13" font-weight="bold" fill="#202124">Data Fusion ELT</text>
+<text x="272" y="291" font-size="11" fill="#5f6368">GCS to Wrangler to BigQuery</text>
+<rect x="262" y="316" width="186" height="64" rx="7" fill="#fff" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="272" y="338" font-size="13" font-weight="bold" fill="#202124">BigQuery</text>
+<text x="272" y="355" font-size="11" fill="#5f6368">raw, curated, staging, ops,</text>
+<text x="272" y="369" font-size="11" fill="#5f6368">quality datasets</text>
+<rect x="482" y="112" width="186" height="62" rx="7" fill="#fff" stroke="#188038" stroke-width="1.6"/>
+<text x="492" y="134" font-size="13" font-weight="bold" fill="#202124">Dataflow (Apache Beam)</text>
+<text x="492" y="151" font-size="11" fill="#5f6368">5-minute windows, late data,</text>
+<text x="492" y="165" font-size="11" fill="#5f6368">dead-letter table</text>
+<rect x="482" y="188" width="186" height="52" rx="7" fill="#fff" stroke="#188038" stroke-width="1.6"/>
+<text x="492" y="210" font-size="13" font-weight="bold" fill="#202124">Dataproc Serverless</text>
+<text x="492" y="227" font-size="11" fill="#5f6368">PySpark skill co-occurrence</text>
+<rect x="482" y="252" width="186" height="62" rx="7" fill="#fff" stroke="#188038" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="492" y="274" font-size="13" font-weight="bold" fill="#202124">Cloud Composer (Airflow)</text>
+<text x="492" y="291" font-size="11" fill="#5f6368">Nightly snapshot DAG with</text>
+<text x="492" y="305" font-size="11" fill="#5f6368">retries and quality gates</text>
+<rect x="482" y="328" width="186" height="62" rx="7" fill="#fff" stroke="#188038" stroke-width="1.6"/>
+<text x="492" y="350" font-size="13" font-weight="bold" fill="#202124">Scheduled queries</text>
+<text x="492" y="367" font-size="11" fill="#5f6368">Nightly snapshot; Pandas</text>
+<text x="492" y="381" font-size="11" fill="#5f6368">notebook checks curated layer</text>
+<rect x="712" y="112" width="186" height="62" rx="7" fill="#fff" stroke="#e37400" stroke-width="1.6"/>
+<text x="722" y="134" font-size="13" font-weight="bold" fill="#202124">BigQuery ML</text>
+<text x="722" y="151" font-size="11" fill="#5f6368">Ghost-job model, ROC AUC 0.90</text>
+<text x="722" y="165" font-size="11" fill="#5f6368">boosted trees 0.94</text>
+<rect x="712" y="188" width="186" height="62" rx="7" fill="#fff" stroke="#e37400" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="722" y="210" font-size="13" font-weight="bold" fill="#202124">Vertex AI custom training</text>
+<text x="722" y="227" font-size="11" fill="#5f6368">Own container, AUC 0.91;</text>
+<text x="722" y="241" font-size="11" fill="#5f6368">endpoint tested then removed</text>
+<rect x="712" y="264" width="186" height="62" rx="7" fill="#fff" stroke="#e37400" stroke-width="1.6"/>
+<text x="722" y="286" font-size="13" font-weight="bold" fill="#202124">Gemini + NL API</text>
+<text x="722" y="303" font-size="11" fill="#5f6368">Skills (201 vs 66 regex), fit</text>
+<text x="722" y="317" font-size="11" fill="#5f6368">scores, name redaction</text>
+<rect x="712" y="340" width="186" height="52" rx="7" fill="#fff" stroke="#e37400" stroke-width="1.6"/>
+<text x="722" y="362" font-size="13" font-weight="bold" fill="#202124">Embeddings + mini RAG</text>
+<text x="722" y="379" font-size="11" fill="#5f6368">200-posting sample</text>
+<rect x="942" y="112" width="186" height="62" rx="7" fill="#fff" stroke="#a142f4" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="952" y="134" font-size="13" font-weight="bold" fill="#202124">Bigtable serving</text>
+<text x="952" y="151" font-size="11" fill="#5f6368">123,849 risk scores, p50 40.7 ms;</text>
+<text x="952" y="165" font-size="11" fill="#5f6368">instance deleted after test</text>
+<rect x="942" y="188" width="186" height="52" rx="7" fill="#fff" stroke="#a142f4" stroke-width="1.6"/>
+<text x="952" y="210" font-size="13" font-weight="bold" fill="#202124">Real-time scoring view</text>
+<text x="952" y="227" font-size="11" fill="#5f6368">BigQuery view over the stream</text>
+<rect x="942" y="252" width="186" height="52" rx="7" fill="#fff" stroke="#a142f4" stroke-width="1.6"/>
+<text x="952" y="274" font-size="13" font-weight="bold" fill="#202124">Looker Studio dashboard</text>
+<text x="952" y="291" font-size="11" fill="#5f6368">Run status, snapshots, AUC, cost</text>
+<rect x="942" y="316" width="186" height="62" rx="7" fill="#fff" stroke="#a142f4" stroke-width="1.6"/>
+<text x="952" y="338" font-size="13" font-weight="bold" fill="#202124">Screening demo (FastAPI)</text>
+<text x="952" y="355" font-size="11" fill="#5f6368">Explainable fit; container built</text>
+<text x="952" y="369" font-size="11" fill="#5f6368">in CI, not deployed</text>
+<path d="M228 143 L262 138" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M228 227 L262 207" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M438 138 L482 143" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M438 207 L482 143" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M438 348 L482 360" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M438 348 L482 283" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M668 143 L712 143" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M668 360 L712 290" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M668 283 L712 215" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M898 143 L942 143" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M898 290 L942 215" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M898 300 L942 282" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M898 300 L942 350" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<text x="40" y="470" font-size="11" fill="#5f6368">Dashed outline: built and tested, then deleted to avoid ongoing cost. The model and Gemini results are measured and documented in each pipeline folder.</text>
+<rect x="40" y="486" width="1100" height="82" rx="10" fill="#d93025" fill-opacity="0.07" stroke="#d93025" stroke-opacity="0.5"/>
+<text x="52" y="508" font-size="14" font-weight="bold" fill="#d93025">Govern and observe</text>
+<rect x="52" y="518" width="260" height="40" rx="6" fill="#fff" stroke="#d93025" stroke-width="1.4"/>
+<text x="60" y="535" font-size="12" font-weight="bold" fill="#202124">IAM and service accounts</text>
+<text x="60" y="550" font-size="10.5" fill="#5f6368">One per stage, no keys, tested</text>
+<rect x="324" y="518" width="260" height="40" rx="6" fill="#fff" stroke="#d93025" stroke-width="1.4"/>
+<text x="332" y="535" font-size="12" font-weight="bold" fill="#202124">Policy tags</text>
+<text x="332" y="550" font-size="10.5" fill="#5f6368">PII columns refuse normal reads</text>
+<rect x="596" y="518" width="260" height="40" rx="6" fill="#fff" stroke="#d93025" stroke-width="1.4"/>
+<text x="604" y="535" font-size="12" font-weight="bold" fill="#202124">Data-quality gate</text>
+<text x="604" y="550" font-size="10.5" fill="#5f6368">6 checks daily, alert on failure</text>
+<rect x="868" y="518" width="260" height="40" rx="6" fill="#fff" stroke="#d93025" stroke-width="1.4"/>
+<text x="876" y="535" font-size="12" font-weight="bold" fill="#202124">Monitoring and alerts</text>
+<text x="876" y="550" font-size="10.5" fill="#5f6368">Freshness + model checks, email alert</text>
+<rect x="40" y="580" width="1100" height="82" rx="10" fill="#5f6368" fill-opacity="0.07" stroke="#5f6368" stroke-opacity="0.5"/>
+<text x="52" y="602" font-size="14" font-weight="bold" fill="#5f6368">Delivery (code, not a deployed service)</text>
+<rect x="52" y="612" width="260" height="40" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.4"/>
+<text x="60" y="629" font-size="12" font-weight="bold" fill="#202124">Terraform</text>
+<text x="60" y="644" font-size="10.5" fill="#5f6368">Existing resources, checked by plan, not applied</text>
+<rect x="324" y="612" width="260" height="40" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.4"/>
+<text x="332" y="629" font-size="12" font-weight="bold" fill="#202124">GitHub Actions CI</text>
+<text x="332" y="644" font-size="10.5" fill="#5f6368">Lint, tests, terraform validate, docker build</text>
+<rect x="596" y="612" width="260" height="40" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.4"/>
+<text x="604" y="629" font-size="12" font-weight="bold" fill="#202124">Evaluation harness</text>
+<text x="604" y="644" font-size="10.5" fill="#5f6368">30 pairs, two prompt versions, real cost</text>
+<rect x="868" y="612" width="260" height="40" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.4"/>
+<text x="876" y="629" font-size="12" font-weight="bold" fill="#202124">Tests</text>
+<text x="876" y="644" font-size="10.5" fill="#5f6368">Mocked Gemini, no network in CI</text>
+</svg>
