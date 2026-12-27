@@ -8,3 +8,4 @@ __pycache__/
 
 # Module 7 evaluation data is small and fictional, so it is tracked
 !pipeline/13-genai-eval/*.csv
+!eval/golden.jsonl

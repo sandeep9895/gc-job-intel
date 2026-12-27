@@ -29,6 +29,7 @@ class GeminiProvider:
         self.location = location
         self.tries = tries
         self._client = client
+        self.last_usage = None   # (input_tokens, output_tokens) of the last successful call, for cost reports
 
     def _get_client(self):
         if self._client is None:
@@ -45,7 +46,11 @@ class GeminiProvider:
             try:
                 r = self._get_client().models.generate_content(
                     model=self.model, contents=prompt, config=config)
-                return schema.model_validate_json(r.text)   # invalid JSON or wrong shape raises here
+                parsed = schema.model_validate_json(r.text)   # invalid JSON or wrong shape raises here
+                u = getattr(r, "usage_metadata", None)
+                self.last_usage = (getattr(u, "prompt_token_count", None) or 0,
+                                   getattr(u, "candidates_token_count", None) or 0) if u else None
+                return parsed
             except Exception as e:   # transient errors and invalid output are retried alike
                 last = e
                 if i < self.tries - 1:

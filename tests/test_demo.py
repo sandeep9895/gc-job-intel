@@ -156,7 +156,7 @@ def test_trust_score_with_nothing_matched_is_zero_not_an_error():
 
 # ---------- prompts and providers ----------
 def test_prompt_versions_are_loaded_by_name_and_braces_in_resumes_are_safe():
-    assert prompts.available_versions() == ["v1"]
+    assert prompts.available_versions() == ["v1", "v2"]
     out = prompts.render("extract_skills", "v1", text="uses {curly} braces and {0}")
     assert "{curly}" in out and "{0}" in out
     with pytest.raises(FileNotFoundError):

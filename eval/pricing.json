@@ -1,0 +1,11 @@
+{
+  "model": "gemini-3.8-flash",
+  "endpoint": "global",
+  "source": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+  "retrieved": "2026-12-27",
+  "note": "Output price covers response and reasoning tokens. Prices are USD per 1,000,000 tokens. Re-check the page before relying on these.",
+  "periods": [
+    {"name": "introductory", "through": "2026-12-31", "input_per_million": 0.75, "output_per_million": 3.75},
+    {"name": "standard", "from": "2027-01-01", "input_per_million": 1.50, "output_per_million": 7.50}
+  ]
+}
