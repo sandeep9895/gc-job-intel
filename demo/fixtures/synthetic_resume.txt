@@ -1,0 +1,14 @@
+Jordan Avery
+jordan.avery@example.com | (555) 010-0142 | Springfield, IL
+https://www.linkedin.com/in/jordan-avery-demo
+
+Skills: Python, SQL, BigQuery, Apache Beam, Terraform
+
+Data Engineer, Northwind Analytics (2021 - Present)
+- Built streaming pipelines with Apache Beam and Pub/Sub into BigQuery.
+- Wrote Terraform for datasets and service accounts.
+
+Analyst, Contoso Retail (2019 - 2021)
+- Wrote SQL reports and Python scripts for weekly sales reviews.
+
+Reference: Casey Morgan, casey.morgan@example.com

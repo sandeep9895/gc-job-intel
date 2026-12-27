@@ -1,5 +1,7 @@
 # gc-job-intel
 
+[![ci](https://github.com/sandeep9895/gc-job-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/sandeep9895/gc-job-intel/actions/workflows/ci.yml)
+
 A job-market intelligence platform on Google Cloud, built on 123,849 real LinkedIn job postings. It finds **ghost jobs** (postings that stay open long after hiring has stopped), extracts skills with Gemini, and prototypes explainable, bias-aware candidate screening for [Get Connected AI](https://getconnectedai.com).
 
 Built by Sandeep Joseph Eruva in November 2026 while working through Google Cloud's data engineering and AI/ML coursework, learning by building one real project instead of isolated labs.

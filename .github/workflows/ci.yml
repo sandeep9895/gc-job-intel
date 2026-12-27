@@ -65,3 +65,24 @@ jobs:
 
       - name: Validate
         run: terraform validate
+
+  docker:
+    # Builds the demo image and checks that the container starts and answers /health.
+    # No push, no cloud credentials, no model call.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -f demo/Dockerfile -t gc-job-intel-demo .
+
+      - name: Start container and call /health
+        run: |
+          docker run -d --name demo -p 8080:8080 gc-job-intel-demo
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/health; then echo; exit 0; fi
+            sleep 1
+          done
+          docker logs demo
+          exit 1
