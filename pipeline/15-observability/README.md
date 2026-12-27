@@ -1,6 +1,6 @@
 # Module 9: monitoring, alerting and cost
 
-Status: **built and verified 2026-12-20; cost figure pending.** Dashboard and alerts are live and both failure tests passed. The Module 9 cost figure and the monthly cost report wait for Billing to post 2026-12-20 and for the billing export backfill (up to 5 days). Only items marked "measured" have been run.
+Status: **built and verified 2026-12-20; cost measured for 2026-12-19 to 2026-12-21.** Dashboard and alerts are live and both failure tests passed. A full monthly cost report waits for a month of billing export data. Only items marked "measured" have been run.
 
 ## Starting state (checked 2026-12-20)
 - The nightly snapshot (`daily_risk_snapshot`, 05:00 UTC) has one row set for every day from 2026-11-04 to 2026-12-20 (47 days),
@@ -44,7 +44,7 @@ Both throwaway scheduled queries were deleted with `08_cleanup_tests.sh`. Four s
 snapshot, the data-quality gate, and the two real ops checks.
 
 ## Cost
-Pending. Cap for this module is $0.50. Billing for 2026-12-20 had not posted when this was written; fill in from Billing reports once it does. The checks, dashboard and billing export are left running by agreement. See `COST_REPORT.md` (interim).
+Measured: $0.04 total for the whole project over 2026-12-19 to 2026-12-21 (Cloud Billing report; usage $0.07 less $0.03 shown as savings), against this module's $0.50 cap. Almost all of it is the earlier Module 7 and 8 evaluation work. The checks, dashboard and billing export are left running by agreement. See `COST_REPORT.md`; it covers three days, not a month.
 
 ## Honest limits
 - The nightly snapshot reads a static table, so "rows processed" is flat; the panel is for spotting a missed day or a drop.
