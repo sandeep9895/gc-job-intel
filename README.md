@@ -48,6 +48,8 @@ Governance:    per-stage service accounts, policy tags, daily data-quality gate
 Observability: ops-checker service account ──► freshness check (daily) and AUC check (Mondays), both using ASSERT
                failed run ──► Cloud Monitoring log alert ──► email
                jobs_ops views + billing_export cost view ──► Looker Studio "gc-job-intel operations" dashboard
+Delivery:      infra/terraform (existing resources, reviewed by plan only, never applied) · GitHub Actions ci (lint, mocked
+               tests, terraform validate, docker build) · demo/ FastAPI screening service (container, not deployed) · eval/ harness
 ```
 
 The diagram shows what was built across the modules. Billable resources (for example Data Fusion, Vertex endpoint, Composer) were deleted after testing; each module's README says what was left running.
@@ -72,8 +74,39 @@ The diagram shows what was built across the modules. Billable resources (for exa
 | `pipeline/13-genai-eval` | 30-pair fit-scoring evaluation with blind labels, bias check, mini RAG and a bank-evaluation checklist |
 | `pipeline/14-pandas-cleaning` | Pandas cleaning notebook on the raw postings and a row-by-row diff against BigQuery |
 | `pipeline/15-observability` | Freshness and AUC checks, failure tests, ops views, billing cost view, interim cost report |
+| `infra/terraform` | Terraform for the datasets, lake bucket, topic, service accounts and IAM that exist today, with an inventory. Plan only, never applied |
+| `demo/` | FastAPI skill-extraction and explainable-screening demo on synthetic data, Dockerfile and a gated Cloud Run deploy script (not deployed) |
+| `eval/` | Evaluation harness, 30-pair golden set, pricing and a results folder (no model run yet) |
+| `tests/` | Unit tests for the resume agent, the demo and the harness; Gemini is always mocked |
 | `genai-builds/` | Gemini and NL API remote models; Builds 1–3 SQL; Build 4 AutoML vs. BigQuery ML write-up |
 | `docs/` | Full learning report and study notes |
+
+## Infrastructure (Terraform)
+
+`infra/terraform/` describes what already exists in the project: six BigQuery datasets, the `gc-job-intel-lake` bucket, the `new-postings`
+topic, six service accounts and nine additive IAM bindings, adopted with import blocks. It was reviewed with `terraform plan` in Cloud
+Shell (Terraform 1.17.3): **23 to import, 0 to add, 0 to change, 0 to destroy**. `terraform apply` has not been run. Tables, scheduled
+queries and the buckets created by Dataflow, Dataproc and Vertex AI are out of scope; `INVENTORY.md` lists what exists, what was deleted and why.
+
+## CI and tests
+
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: ruff (bugs only), the unit tests, `terraform fmt -check` and
+`validate`, and a Docker build that starts the demo and calls `/health`. It uses no cloud credentials and makes no Gemini calls; tests fail
+if anything tries to reach a non-local address. The two live-Gemini workflows (`agent-eval`, `help-desk-eval`) are separate and unchanged.
+
+## Live demo
+
+`demo/` is a small FastAPI service (`/health`, `/extract-skills`, `/screen`) that reuses the resume agent's redaction and band rule, with
+versioned prompts and a swappable model provider. Its Trust Score breakdown is **illustrative** and is not how Get Connected computes its
+score. **It is not deployed.** The container builds and answers `/health` in CI; deploying to Cloud Run is a separate, approved step
+(`demo/deploy.sh` is a dry run unless confirmed).
+
+## LLM evaluation
+
+`eval/` holds a harness that runs the demo over 30 fictional resume and job pairs (reference labels are Sunny's blind labels from
+Module 7; the expected skills per resume are a draft that still needs a spot-check) and reports skill precision, recall and F1, JSON
+validity, latency, cost per call and agreement with the labels, for any prompt version. **No real model run has been made yet**, so this
+README quotes no evaluation numbers. See `eval/README.md`.
 
 ## How to run
 
