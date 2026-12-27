@@ -50,7 +50,7 @@ SKILLS = {
     "Ananya Rao": ["Java", "Spring Boot", "REST APIs", "AWS", "ECS", "RDS", "Kafka"],
     "Tom Eriksen": ["Python", "scikit-learn", "gradient boosting", "SQL", "A/B testing"],
     "Grace Mbeki": ["RN license", "ventilator management", "hemodynamic monitoring"],
-    "Luis Ortega": ["Zendesk", "escalation handling", "agent coaching"],
+    "Luis Ortega": ["Zendesk", "escalation handling", "agent coaching", "team leadership"],
     "Mei Lin": ["GA4", "SQL", "Looker", "attribution"],
     "Samuel Boateng": ["Python", "PostgreSQL"],
     "Kavya Iyer": ["SQL", "Tableau", "Python", "pandas", "BigQuery"],
@@ -67,13 +67,13 @@ SKILLS = {
     "Victor Lang": ["Java", "Spring", "AWS", "Kafka"],
     "Marta Silva": ["food-cost control", "supplier negotiation"],
     "Jonas Weber": ["Python", "Airflow", "BigQuery", "Spark"],
-    "Hye-jin Park": ["Python", "machine learning", "SQL"],
+    "Hye-jin Park": ["Python", "machine learning", "SQL", "experiment analysis"],
     "Tyler Brooks": ["Python", "Java"],
     "Rashid Ali": ["commercial driver license", "route planning"],
     "Diane Foster": ["GAAP", "Excel", "pivot tables", "QuickBooks"],
     "Imani Clarke": ["SQL", "Tableau", "Python"],
     "Paolo Rossi": ["Excel", "macros"],
-    "Jordan Reyes": [],
+    "Jordan Reyes": ["register operation", "stocking shelves"],
 }
 
 

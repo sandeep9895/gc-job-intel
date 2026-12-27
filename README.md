@@ -104,8 +104,9 @@ score. **It is not deployed.** The container builds and answers `/health` in CI;
 ## LLM evaluation
 
 `eval/` runs the demo over 30 fictional resume and job pairs and compares prompt versions. The reference labels are Sunny's blind
-labels from Module 7. The expected skills per resume are a draft that has not been spot-checked by a human, and the match is strict
-text match, so the skill numbers are indicative. Model `gemini-3.8-flash`, one attempt per call, run on 2026-12-27.
+labels from Module 7. The expected skills per resume were drafted by Claude and reviewed by Sunny on 2026-12-27 after these runs
+(25 of 30 lists confirmed; 3 changed: P04, P05, P15, so the skill numbers below will move slightly on a re-run). The match is strict text match,
+so the skill numbers are indicative. Model `gemini-3.8-flash`, one attempt per call, run on 2026-12-27.
 
 | Metric | Prompt v1 | Prompt v2 |
 | --- | --- | --- |
