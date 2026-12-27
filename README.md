@@ -103,10 +103,26 @@ score. **It is not deployed.** The container builds and answers `/health` in CI;
 
 ## LLM evaluation
 
-`eval/` holds a harness that runs the demo over 30 fictional resume and job pairs (reference labels are Sunny's blind labels from
-Module 7; the expected skills per resume are a draft that still needs a spot-check) and reports skill precision, recall and F1, JSON
-validity, latency, cost per call and agreement with the labels, for any prompt version. **No real model run has been made yet**, so this
-README quotes no evaluation numbers. See `eval/README.md`.
+`eval/` runs the demo over 30 fictional resume and job pairs and compares prompt versions. The reference labels are Sunny's blind
+labels from Module 7. The expected skills per resume are a draft that has not been spot-checked by a human, and the match is strict
+text match, so the skill numbers are indicative. Model `gemini-3.8-flash`, one attempt per call, run on 2026-12-27.
+
+| Metric | Prompt v1 | Prompt v2 |
+| --- | --- | --- |
+| Skill precision / recall / F1 | 0.711 / 0.835 / 0.768 | 0.766 / 0.872 / 0.815 |
+| JSON valid on first try | 60 of 60 calls | 60 of 60 calls |
+| Fit band, exact match with Sunny | 15 of 30 | 16 of 30 |
+| Fit band, within one band | 25 of 30 | 26 of 30 |
+| Strong vs weak (opposite) | 5 | 4 |
+| Spearman, score vs label | 0.626 | 0.627 |
+| Latency per pair p50 / p95 | 11.6 s / 45.1 s | 10.7 s / 36.1 s |
+| Cost per run (30 pairs, 60 calls) | $0.043 | $0.048 |
+
+What this does and does not show: with 30 pairs, the one-pair difference in fit agreement is noise. The skill gain is partly
+phrasing (v2 returns shorter skill names that match the draft list more often). Neither prompt fixed the four pairs Sunny labelled
+strong or weak that the model put on the other side (title versus duties, a keyword-heavy junior, a missing ICU requirement), and
+both almost never return "partial" (1 of 30) where Sunny gave 11, because the demo's band rule is deterministic. Full tables, the
+per-pair file and the confusion matrices are in `eval/results/`; method and caveats are in `eval/README.md`.
 
 ## How to run
 
