@@ -17,8 +17,9 @@ screening step instead of also testing requirement extraction.
 
 ## The golden set
 `golden.jsonl` has 30 **fictional** pairs from Module 7 (`pipeline/13-genai-eval/pairs.csv`, written by Claude) with Sunny's blind labels
-(12 S, 11 P, 7 W). The `required` lists, `min_years` and `expected_skills` were drafted by Claude and are **not yet spot-checked by a
-human**; quote skill scores only after that check. Edit `make_golden.py` and run `python -m eval.make_golden`; a test fails if the committed
+(12 S, 11 P, 7 W). The `required` lists and `min_years` were drafted by Claude from each job's must-have sentence and are not reviewed. The
+`expected_skills` were drafted by Claude and reviewed row by row by Sunny on 2026-12-27: 25 confirmed, 3 changed (P04, P05, P15), 2 left as
+drafted (P16, P22). The files in `results/` were produced before that review. Edit `make_golden.py` and run `python -m eval.make_golden`; a test fails if the committed
 file drifts from the generator. Thirty pairs is small: a one- or two-pair difference between prompts is noise.
 
 ## Prompts compared
