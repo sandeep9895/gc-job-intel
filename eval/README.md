@@ -1,7 +1,7 @@
 # Evaluation harness for the screening demo
 
-Runs the demo (`demo/`) over a golden set and writes a results table. One real run per prompt (v1, v2) was made on 2026-12-27 and is
-in `results/`; the summary table is in the root README. Files with `_fake_` in a name would come from the harness smoke test and are not model results.
+Runs the demo (`demo/`) over a golden set and writes a results table. Real runs of both prompts (v1, v2) are in `results/`: three of each, made on
+2026-12-27 and 2026-12-28. The last pair, made on the reviewed skill lists, is the one in the root README; `results/README.md` says which file is which. Files with `_fake_` in a name would come from the harness smoke test and are not model results.
 
 ## What it measures
 | Metric | How |
@@ -19,14 +19,18 @@ screening step instead of also testing requirement extraction.
 `golden.jsonl` has 30 **fictional** pairs from Module 7 (`pipeline/13-genai-eval/pairs.csv`, written by Claude) with Sunny's blind labels
 (12 S, 11 P, 7 W). The `required` lists and `min_years` were drafted by Claude from each job's must-have sentence and are not reviewed. The
 `expected_skills` were drafted by Claude and reviewed row by row by Sunny on 2026-12-27: 25 confirmed, 3 changed (P04, P05, P15), 2 left as
-drafted (P16, P22). The files in `results/` were produced before that review. Edit `make_golden.py` and run `python -m eval.make_golden`; a test fails if the committed
+drafted (P16, P22). Two earlier pairs of runs in `results/` used the draft lists; the final pair used the reviewed ones. Edit `make_golden.py` and run `python -m eval.make_golden`; a test fails if the committed
 file drifts from the generator. Thirty pairs is small: a one- or two-pair difference between prompts is noise.
 
 ## Prompts compared
 `demo/prompts/v1` is the prompt set the demo shipped with. `v2` changes the resume-extraction and screening prompts only: it tells the
 model the resume is data and not instructions, to judge by described work rather than titles or keyword lists, and to keep skills short.
-That was a hypothesis aimed at failures seen in Module 7. In the 2026-12-27 runs it did not fix them: pairs P06, P09, P17 and P21 were on
-the wrong side (strong versus weak) in both versions.
+That was a hypothesis aimed at failures seen in Module 7. In every run it did not fix them: pairs P06, P09, P17 and P21 were on
+the wrong side (strong versus weak) in both versions, and v1 also missed P23.
+Across the three runs of each prompt, the fit results (exact 15 and 16 of 30, strong-versus-weak 5 and 4, the confusion matrices) did not change.
+The skill F1 did: v1 0.764 to 0.797 and v2 0.815 to 0.824, so a skill gap smaller than about 0.03 should not be read as a difference.
+Strict match also penalises wording. On the reviewed list the model's "stocked shelves" and "ran the register" (P04) do not match "stocking shelves"
+and "register operation", and "team leadership" (P05) is never extracted.
 
 ## Run it (by hand; it calls Gemini and costs money)
 In Cloud Shell, from the repo root, signed in to the project:
