@@ -115,26 +115,27 @@ score. **It is not deployed.** The container builds and answers `/health` in CI;
 ## LLM evaluation
 
 `eval/` runs the demo over 30 fictional resume and job pairs and compares prompt versions. The reference labels are Sunny's blind
-labels from Module 7. The expected skills per resume were drafted by Claude and reviewed by Sunny on 2026-12-27 after these runs
-(25 of 30 lists confirmed; 3 changed: P04, P05, P15, so the skill numbers below will move slightly on a re-run). The match is strict text match,
-so the skill numbers are indicative. Model `gemini-3.8-flash`, one attempt per call, run on 2026-12-27.
+labels from Module 7. The expected skills per resume were drafted by Claude and reviewed by Sunny on 2026-12-27 (25 of 30 lists confirmed,
+3 changed, 2 left as drafted); the runs below use the reviewed lists. The match is strict text match, so the skill numbers are indicative.
+Model `gemini-3.8-flash`, one attempt per call, run on 2026-12-27 and 2026-12-28.
 
 | Metric | Prompt v1 | Prompt v2 |
 | --- | --- | --- |
-| Skill precision / recall / F1 | 0.711 / 0.835 / 0.768 | 0.766 / 0.872 / 0.815 |
+| Skill precision / recall / F1 | 0.707 / 0.832 / 0.764 | 0.778 / 0.867 / 0.820 |
 | JSON valid on first try | 60 of 60 calls | 60 of 60 calls |
 | Fit band, exact match with Sunny | 15 of 30 | 16 of 30 |
 | Fit band, within one band | 25 of 30 | 26 of 30 |
 | Strong vs weak (opposite) | 5 | 4 |
 | Spearman, score vs label | 0.626 | 0.627 |
-| Latency per pair p50 / p95 | 11.6 s / 45.1 s | 10.7 s / 36.1 s |
-| Cost per run (30 pairs, 60 calls) | $0.043 | $0.048 |
+| Latency per pair p50 / p95 | 10.0 s / 39.5 s | 9.3 s / 19.3 s |
+| Cost per run (30 pairs, 60 calls) | $0.044 | $0.049 |
 
-What this does and does not show: with 30 pairs, the one-pair difference in fit agreement is noise. The skill gain is partly
-phrasing (v2 returns shorter skill names that match the draft list more often). Neither prompt fixed the four pairs Sunny labelled
+What this does and does not show: with 30 pairs, the one-pair difference in fit agreement is noise. v2 scored higher on skills in every run
+(F1 gap 0.03 to 0.06), but the same prompt on the same data moved by up to 0.03 between runs, and part of the gain is phrasing (v2 returns
+shorter skill names that match the list more often). Fit bands and confusion matrices were identical in all three runs of each prompt. Neither prompt fixed the four pairs Sunny labelled
 strong or weak that the model put on the other side (title versus duties, a keyword-heavy junior, a missing ICU requirement), and
 both almost never return "partial" (1 of 30) where Sunny gave 11, because the demo's band rule is deterministic. Full tables, the
-per-pair file and the confusion matrices are in `eval/results/`; method and caveats are in `eval/README.md`.
+per-pair files, the confusion matrices and the earlier repeat runs are in `eval/results/`; method and caveats are in `eval/README.md`.
 
 ## How to run
 

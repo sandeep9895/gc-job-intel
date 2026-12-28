@@ -117,7 +117,7 @@ def render(meta, s):
         L += ["> **ABORTED at the cost cap.** Only the pairs listed as completed were run; treat the numbers as partial.", ""]
     L += [f"# Evaluation run: prompt {meta['prompt']}, provider {meta['provider']}", "",
           f"- Run at: {meta['run_at']} (UTC). Model: {meta['model']}. Pairs: {s['pairs']} ({s['pairs_ok']} completed).",
-          "- Data: 30 fictional resume and job pairs; reference labels are Sunny's blind labels; expected skills are a draft by Claude.",
+          "- Data: 30 fictional resume and job pairs; reference labels are Sunny's blind labels; expected skills were drafted by Claude and reviewed by Sunny on 2026-12-27.",
           "- Calls were made with one attempt each (no retries), so the JSON validity rate is first-try validity.", ""]
     sk, ft = s["skills"], s["fit"]
     L += ["| Metric | Value |", "|---|---|",
