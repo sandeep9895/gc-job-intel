@@ -87,7 +87,7 @@ The diagram shows what was built across the modules. Billable resources (for exa
 | `pipeline/15-observability` | Freshness and AUC checks, failure tests, ops views, billing cost view, interim cost report |
 | `infra/terraform` | Terraform for the datasets, lake bucket, topic, service accounts and IAM that exist today, with an inventory. Plan only, never applied |
 | `demo/` | FastAPI skill-extraction and explainable-screening demo on synthetic data, Dockerfile and a gated Cloud Run deploy script. Deployed to Cloud Run on 2026-12-29, private (IAM only) |
-| `eval/` | Evaluation harness, 30-pair golden set, pricing and a results folder (no model run yet) |
+| `eval/` | Evaluation harness, 30-pair golden set, pricing and and real Gemini results for prompts v1 and v2 in `results/` |
 | `tests/` | Unit tests for the resume agent, the demo and the harness; Gemini is always mocked |
 | `genai-builds/` | Gemini and NL API remote models; Builds 1–3 SQL; Build 4 AutoML vs. BigQuery ML write-up |
 | `docs/` | Full learning report and study notes |
