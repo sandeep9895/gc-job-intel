@@ -2,7 +2,7 @@
 
 A small FastAPI service on **synthetic data only**. It reuses the resume agent in `fde-field-kit/agent/` (its data models and
 deterministic redaction) and adds a swappable model provider, versioned prompts, schema validation with retries and a Dockerfile.
-Nothing here is deployed yet. See `deploy.sh` for the gated Cloud Run step.
+Deployed to Cloud Run on 2026-12-29 as a private service (IAM only); see `deploy.sh` for the gated step.
 
 ## Endpoints
 | Call | What it does |
@@ -46,7 +46,8 @@ CI builds this image and checks `/health` on every pull request.
 
 ## Deploy to Cloud Run (needs explicit approval)
 `bash demo/deploy.sh` prints the plan and an estimate and changes nothing. It needs a runtime service account with
-`roles/aiplatform.user` (creating it is a separate, approved step, and later a Terraform change). Access is IAM-only unless `PUBLIC=yes`.
+`roles/aiplatform.user` (created by hand as `demo-runner`; moving it into Terraform is a later change). Cloud Build also needs write access
+to the image repository (see `infra/terraform/README.md`). Access is IAM-only unless `PUBLIC=yes`.
 Scaling is min 0, max 2. Call an IAM-protected service with
 `curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" <service url>/health`.
 

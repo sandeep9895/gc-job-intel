@@ -17,7 +17,10 @@ being **imported** with no creates, no destroys and no in-place changes.
 - Buckets created by Dataflow, Dataproc and Vertex AI, and Google-managed service agents
 - The `gh-eval` service account and its Workload Identity setup, the project owner role, and the stale deleted `vertex-trainer` member
 - Bigtable, Composer, Data Fusion, Dataproc, Dataflow and Vertex endpoints (none exist today; Terraform files for them are not written)
-- Cloud Run and Artifact Registry (added in a later change, after approval)
+- Cloud Run and Artifact Registry, and the changes made for the demo's deploy on 2026-12-29 with `gcloud`, not Terraform: the Cloud Run, Artifact
+  Registry and Cloud Build APIs; the `gc-job-intel-demo` image repository; the `gc-job-intel-demo` Cloud Run service (private); the `demo-runner`
+  service account with `roles/aiplatform.user`; and `roles/artifactregistry.writer` on that repository for the account Cloud Build runs as.
+  Adopting these into Terraform is a later change, after approval
 
 ## Safety choices
 - Datasets, the bucket and the topic have `prevent_destroy = true`, so a plan that would delete one fails instead of proceeding.

@@ -58,7 +58,7 @@ Observability: ops-checker service account ──► freshness check (daily) and
                failed run ──► Cloud Monitoring log alert ──► email
                jobs_ops views + billing_export cost view ──► Looker Studio "gc-job-intel operations" dashboard
 Delivery:      infra/terraform (existing resources, reviewed by plan only, never applied) · GitHub Actions ci (lint, mocked
-               tests, terraform validate, docker build) · demo/ FastAPI screening service (container, not deployed) · eval/ harness
+               tests, terraform validate, docker build) · demo/ FastAPI screening service (Cloud Run, private) · eval/ harness
 ```
 
 The diagram shows what was built across the modules. Billable resources (for example Data Fusion, Vertex endpoint, Composer) were deleted after testing; each module's README says what was left running.
@@ -86,7 +86,7 @@ The diagram shows what was built across the modules. Billable resources (for exa
 | `pipeline/14-pandas-cleaning` | Pandas cleaning notebook on the raw postings and a row-by-row diff against BigQuery |
 | `pipeline/15-observability` | Freshness and AUC checks, failure tests, ops views, billing cost view, interim cost report |
 | `infra/terraform` | Terraform for the datasets, lake bucket, topic, service accounts and IAM that exist today, with an inventory. Plan only, never applied |
-| `demo/` | FastAPI skill-extraction and explainable-screening demo on synthetic data, Dockerfile and a gated Cloud Run deploy script (not deployed) |
+| `demo/` | FastAPI skill-extraction and explainable-screening demo on synthetic data, Dockerfile and a gated Cloud Run deploy script. Deployed to Cloud Run on 2026-12-29, private (IAM only) |
 | `eval/` | Evaluation harness, 30-pair golden set, pricing and a results folder (no model run yet) |
 | `tests/` | Unit tests for the resume agent, the demo and the harness; Gemini is always mocked |
 | `genai-builds/` | Gemini and NL API remote models; Builds 1–3 SQL; Build 4 AutoML vs. BigQuery ML write-up |
@@ -109,8 +109,11 @@ if anything tries to reach a non-local address. The two live-Gemini workflows (`
 
 `demo/` is a small FastAPI service (`/health`, `/extract-skills`, `/screen`) that reuses the resume agent's redaction and band rule, with
 versioned prompts and a swappable model provider. Its Trust Score breakdown is **illustrative** and is not how Get Connected computes its
-score. **It is not deployed.** The container builds and answers `/health` in CI; deploying to Cloud Run is a separate, approved step
-(`demo/deploy.sh` is a dry run unless confirmed).
+score. **It is deployed to Cloud Run as a private service** (IAM only, no public link, scales to zero), by running `demo/deploy.sh` by hand
+after an approved dry run; there is no automatic deploy pipeline. On 2026-12-29 an authenticated call to `/health` returned ok, a call without
+credentials returned 403, and `/screen` on the invented sample resume returned a strong fit with the name, email, phone and location redacted.
+The container also builds and answers `/health` in CI. The runtime account (`demo-runner`, Vertex AI User only) and the other cloud changes
+were made with `gcloud`, not Terraform; `infra/terraform/README.md` lists them.
 
 ## LLM evaluation
 

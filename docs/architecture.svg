@@ -78,8 +78,8 @@
 <text x="952" y="291" font-size="11" fill="#5f6368">Run status, snapshots, AUC, cost</text>
 <rect x="942" y="316" width="186" height="62" rx="7" fill="#fff" stroke="#a142f4" stroke-width="1.6"/>
 <text x="952" y="338" font-size="13" font-weight="bold" fill="#202124">Screening demo (FastAPI)</text>
-<text x="952" y="355" font-size="11" fill="#5f6368">Explainable fit; container built</text>
-<text x="952" y="369" font-size="11" fill="#5f6368">in CI, not deployed</text>
+<text x="952" y="355" font-size="11" fill="#5f6368">Explainable fit; built in CI</text>
+<text x="952" y="369" font-size="11" fill="#5f6368">Cloud Run, private (IAM only)</text>
 <path d="M228 143 L262 138" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
 <path d="M228 227 L262 207" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
 <path d="M438 138 L482 143" stroke="#5f6368" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
