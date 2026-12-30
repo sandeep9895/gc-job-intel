@@ -43,5 +43,9 @@ fix is to edit the `.tf` files to match reality, not to apply. **Do not run `ter
 `terraform init` writes `.terraform.lock.hcl`. Commit that file; do not commit `.terraform/`, `tfplan` or any `terraform.tfstate*`.
 
 ## Remote state (not set up yet)
-State is local and ignored by git. To move it to a versioned bucket later, create the bucket (an explicit, separate step), uncomment
-the `backend "gcs"` block in `versions.tf`, and run `terraform init -migrate-state`.
+State is local to Cloud Shell and ignored by git. Because every run so far has been plan only, the state is essentially empty today, so the
+main value of a remote, versioned bucket is for the day an apply is approved: state would not live on one disposable machine, and old versions
+would be recoverable. Steps, each approved separately:
+1. `bash infra/terraform/create_state_bucket.sh` prints the plan and an expected cost and changes nothing. `CONFIRM=yes` creates
+   `gc-job-intel-tfstate` (regional, versioned, no public access). It is made with `gcloud`, not Terraform, and is not imported.
+2. Uncomment the `backend "gcs"` block in `versions.tf` and run `terraform init -migrate-state` (CI uses `-backend=false`, so it is unaffected).
