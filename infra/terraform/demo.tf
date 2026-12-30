@@ -41,6 +41,12 @@ resource "google_cloud_run_v2_service" "demo" {
   ingress             = "INGRESS_TRAFFIC_ALL"
   deletion_protection = true
 
+  # Google fills these service-level values in when gcloud deploys; stating them keeps the plan clean.
+  scaling {
+    min_instance_count    = 0
+    manual_instance_count = 0
+  }
+
   template {
     service_account = google_service_account.sa["demo-runner"].email
     timeout         = "60s"
@@ -58,6 +64,8 @@ resource "google_cloud_run_v2_service" "demo" {
           cpu    = "1000m"
           memory = "512Mi"
         }
+        cpu_idle          = true
+        startup_cpu_boost = true
       }
     }
   }
