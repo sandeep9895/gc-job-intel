@@ -95,8 +95,10 @@ The diagram shows what was built across the modules. Billable resources (for exa
 ## Infrastructure (Terraform)
 
 `infra/terraform/` describes what already exists in the project: six BigQuery datasets, the `gc-job-intel-lake` bucket, the `new-postings`
-topic, six service accounts and nine additive IAM bindings, adopted with import blocks. It was reviewed with `terraform plan` in Cloud
-Shell (Terraform 1.17.3): **23 to import, 0 to add, 0 to change, 0 to destroy**. `terraform apply` has not been run. Tables, scheduled
+topic, seven service accounts and ten additive IAM bindings, and the private Cloud Run demo (its three APIs, image repository, writer grant and
+service), adopted with import blocks. It was reviewed with `terraform plan` in Cloud Shell (Terraform 1.17.3): **31 to import, 0 to add,
+0 to change, 0 to destroy**. The Cloud Run service needed its Google-set defaults written into the file before the plan was clean.
+`terraform apply` has not been run. Tables, scheduled
 queries and the buckets created by Dataflow, Dataproc and Vertex AI are out of scope; `INVENTORY.md` lists what exists, what was deleted and why.
 
 ## CI and tests

@@ -36,8 +36,8 @@ terraform fmt -check
 terraform validate
 terraform plan -out=tfplan
 ```
-Read the plan summary. Expected: `31 to import, 0 to add, 0 to change, 0 to destroy` (23 from the first change plus 8 for the demo; confirm
-the number against a real plan before relying on it). If it shows a change, send it for review; the
+Read the plan summary. Expected: `31 to import, 0 to add, 0 to change, 0 to destroy` (23 from the first change plus 8 for the demo; this is
+what a real plan in Cloud Shell showed on 2026-12-29). If it shows a change, send it for review; the
 fix is to edit the `.tf` files to match reality, not to apply. **Do not run `terraform apply` without a reviewed plan and an explicit go-ahead.**
 
 `terraform init` writes `.terraform.lock.hcl`. Commit that file; do not commit `.terraform/`, `tfplan` or any `terraform.tfstate*`.
