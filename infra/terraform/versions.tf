@@ -13,7 +13,7 @@ terraform {
   # and run `terraform init -migrate-state`.
   #
   # backend "gcs" {
-  #   bucket = "<STATE_BUCKET_NAME>"
+  #   bucket = "gc-job-intel-tfstate"
   #   prefix = "gc-job-intel/terraform"
   # }
 }
