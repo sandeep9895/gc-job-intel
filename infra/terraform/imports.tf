@@ -116,3 +116,43 @@ import {
   to = google_project_iam_member.member["datafusion-runner-dataproc"]
   id = "gc-job-intel roles/dataproc.worker serviceAccount:datafusion-runner@gc-job-intel.iam.gserviceaccount.com"
 }
+
+import {
+  to = google_service_account.sa["demo-runner"]
+  id = "projects/gc-job-intel/serviceAccounts/demo-runner@gc-job-intel.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_project_iam_member.member["demo-runner-vertex-user"]
+  id = "gc-job-intel roles/aiplatform.user serviceAccount:demo-runner@gc-job-intel.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_project_service.demo["run.googleapis.com"]
+  id = "gc-job-intel/run.googleapis.com"
+}
+
+import {
+  to = google_project_service.demo["artifactregistry.googleapis.com"]
+  id = "gc-job-intel/artifactregistry.googleapis.com"
+}
+
+import {
+  to = google_project_service.demo["cloudbuild.googleapis.com"]
+  id = "gc-job-intel/cloudbuild.googleapis.com"
+}
+
+import {
+  to = google_artifact_registry_repository.demo
+  id = "projects/gc-job-intel/locations/us-central1/repositories/gc-job-intel-demo"
+}
+
+import {
+  to = google_artifact_registry_repository_iam_member.build_writes_images
+  id = "projects/gc-job-intel/locations/us-central1/repositories/gc-job-intel-demo roles/artifactregistry.writer serviceAccount:${var.project_number}-compute@developer.gserviceaccount.com"
+}
+
+import {
+  to = google_cloud_run_v2_service.demo
+  id = "projects/gc-job-intel/locations/us-central1/services/gc-job-intel-demo"
+}

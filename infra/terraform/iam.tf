@@ -13,6 +13,7 @@ locals {
     "beam-runner-dataflow-worker"   = { sa = "beam-runner", role = "roles/dataflow.worker" }
     "datafusion-runner-runner"      = { sa = "datafusion-runner", role = "roles/datafusion.runner" }
     "datafusion-runner-dataproc"    = { sa = "datafusion-runner", role = "roles/dataproc.worker" }
+    "demo-runner-vertex-user"       = { sa = "demo-runner", role = "roles/aiplatform.user" }
   }
 }
 
