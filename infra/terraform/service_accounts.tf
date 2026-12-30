@@ -1,4 +1,4 @@
-# Existing custom service accounts. gh-eval (GitHub Actions, Workload Identity) and
+# Existing custom service accounts (demo-runner was created by hand on 2026-12-29 for the Cloud Run demo). gh-eval (GitHub Actions, Workload Identity) and
 # Google-managed accounts are out of scope. vertex-trainer was deleted.
 locals {
   service_accounts = {
@@ -8,6 +8,7 @@ locals {
     composer-runner   = "Composer pipeline runner"
     datafusion-runner = "gc-job-intel datafusion-runner"
     bigtable-reader   = "gc-job-intel bigtable-reader"
+    demo-runner       = "gc-job-intel demo runner"
   }
 }
 
